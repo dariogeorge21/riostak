@@ -4,20 +4,13 @@ import About from "@/components/landingPage/About";
 import Audience from "@/components/landingPage/Audience";
 import Framework from "@/components/landingPage/Framework";
 import Initiatives from "@/components/landingPage/Initiatives";
-import Blogs from "@/components/landingPage/Blogs";
 import Impact from "@/components/landingPage/Impact";
 import Contact from "@/components/landingPage/Contact";
 import { getCourses } from "@/app/actions/courseActions";
-import { getPublishedBlogs } from "@/app/actions/blogActions";
 
 async function LiveInitiatives() {
   const courses = await getCourses();
   return <Initiatives courses={courses} />;
-}
-
-async function LiveBlogs() {
-  const blogs = await getPublishedBlogs();
-  return <Blogs blogs={blogs} />;
 }
 
 function InitiativesSkeleton() {
@@ -36,22 +29,9 @@ function InitiativesSkeleton() {
   );
 }
 
-function BlogsSkeleton() {
-  return (
-    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-space-2xl px-margin py-space-3xl lg:px-margin-desktop animate-pulse">
-      <div className="h-6 w-64 rounded bg-primary/10" />
-      <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
-        <div className="h-64 rounded bg-primary/5 border border-primary/10 p-6" />
-        <div className="h-64 rounded bg-primary/5 border border-primary/10 p-6" />
-        <div className="h-64 rounded bg-primary/5 border border-primary/10 p-6" />
-      </div>
-    </div>
-  );
-}
-
 /**
  * Landing page root Server Component.
- * Employs React Suspense streaming for dynamic course curricula and monograph field notes,
+ * Employs React Suspense streaming for dynamic course curricula,
  * enabling instant partial prerendering under Next.js 16.
  */
 export default function Home() {
@@ -63,9 +43,6 @@ export default function Home() {
       <Framework />
       <Suspense fallback={<InitiativesSkeleton />}>
         <LiveInitiatives />
-      </Suspense>
-      <Suspense fallback={<BlogsSkeleton />}>
-        <LiveBlogs />
       </Suspense>
       <Impact />
       <Contact />

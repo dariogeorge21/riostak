@@ -3,7 +3,7 @@
 import React, { useId, useRef, useState } from "react";
 import MarkdownRenderer, {
   type ReaderFontMode,
-} from "@/components/blogs/MarkdownRenderer";
+} from "@/components/shared/MarkdownRenderer";
 import {
   convertHtmlToMarkdown,
   getMarkdownStats,

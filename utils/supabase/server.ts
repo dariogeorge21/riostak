@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
 /**
- * Creates a cookie-free Supabase client for public queries (e.g. published blogs, courses)
+ * Creates a cookie-free Supabase client for public queries (e.g. published courses, videos, articles, books)
  * that does not trigger dynamic prerender cookie bailouts during Next.js static generation.
  */
 export function createPublicSupabaseClient() {
