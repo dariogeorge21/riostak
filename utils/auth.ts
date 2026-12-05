@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { createServerSupabaseClient } from "./supabase/server";
 
 export const SESSION_COOKIE_NAME = "riostak_admin_session";
@@ -165,6 +166,7 @@ export async function createAdminSession(user: AdminUser): Promise<void> {
 
 /** Retrieves the current authenticated admin session from the cookie and validates signature & expiration. */
 export async function getAdminSession(): Promise<SessionPayload | null> {
+  await connection();
   const cookieStore = await cookies();
   const cookie = cookieStore.get(SESSION_COOKIE_NAME);
   if (!cookie?.value) return null;
