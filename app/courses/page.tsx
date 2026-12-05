@@ -5,7 +5,7 @@ import { ArrowDownwardIcon, ArrowForwardIcon } from "@/components/Icons";
 import CourseQuoteSection, {
   type CourseOffering,
 } from "@/components/courses/CourseQuoteSection";
-import { getCourses } from "@/app/actions/courseActions";
+import { getPublishedCourses } from "@/app/actions/courseActions";
 import { courseItemToOffering } from "@/utils/courseTypes";
 
 export const metadata: Metadata = {
@@ -14,91 +14,56 @@ export const metadata: Metadata = {
     "Explore RIOSTAK's core academic offerings: Courses and Learning Resources, Research & Insights, and Educational Content & Guidance, with open video lectures available to watch now.",
 };
 
-const INITIAL_FALLBACK_COURSES: readonly CourseOffering[] = [
-  {
-    id: "courses-and-learning-resources",
-    index: "01",
-    title: "Courses and Learning Resources",
-    subtitle:
-      "Autonomous digital modules paired with rigorous weekly faculty dialogues for enduring cognitive and somatic competency.",
-    tags: "Online • Immersive Academics • Cohorts",
-    body: "Structured curricula combining autonomous digital modules with rigorous weekly faculty dialogues. From foundational neuroscience to advanced contemplative practice, participants cultivate verifiable internal competencies through sustained, evidence-based inquiry.",
-    extendedBody:
-      "Designed for universities, leadership fellowships, and dedicated learning cohorts, this curriculum bridges empirical cognitive science with structured contemplative praxis across a twelve-week semester.",
-    format: "Digital Modules + Live Seminars",
-    syllabusHighlights: [
-      "Foundational Neuroscience & Metacognition",
-      "Weekly Faculty Dialogues & Socratic Labs",
-      "Somatic Regulation & Autonomic Resilience",
-      "Audited Competency & Cohort Certification",
-    ],
-    youtubeUrl: "https://www.youtube.com/watch?v=inpok4MKVLM",
-    imageSrc: "/images/offering-courses.jpg",
-    imageAlt: "RIOSTAK immersive cohort in session",
-    caption: "Curriculum // Autumn 2026",
-    frameClassName: "bg-primary-container",
-    accentClassName: "-bottom-3 -right-3 h-2/3 w-2/3 bg-secondary-container",
-    imageClassName: "",
-  },
-  {
-    id: "research-and-insights",
-    index: "02",
-    title: "Research & Insights",
-    subtitle:
-      "Multidisciplinary empirical inquiry, longitudinal flourishing indices, and validated diagnostic instruments.",
-    tags: "Multidisciplinary Empirical Inquiry • Field Trials",
-    body: "Our independent lab produces peer-reviewed working papers, longitudinal flourishing indices, and validated diagnostic tools. We collaborate globally with university departments to interrogate what conditions genuinely sustain human vitality across lifespan stages.",
-    extendedBody:
-      "Institutions and research departments can license our longitudinal measurement frameworks, commission collaborative field trials, or integrate our empirical methodology workshops into graduate seminars.",
-    format: "Research Seminars & Field Kits",
-    syllabusHighlights: [
-      "Longitudinal Flourishing Index Licensing",
-      "Validated Psychometric & Somatic Diagnostics",
-      "Collaborative University Field Trial Protocols",
-      "Peer-Reviewed Working Paper Seminars",
-    ],
-    youtubeUrl: "https://www.youtube.com/watch?v=O-6f5wQXSu8",
-    imageSrc: "/images/offering-research.jpg",
-    imageAlt: "RIOSTAK empirical white papers and monographs",
-    caption: "Open Access // Monographs",
-    frameClassName: "bg-secondary-container",
-    accentClassName: "-bottom-3 -left-3 h-2/3 w-2/3 bg-primary",
-    imageClassName: "grayscale-[15%]",
-  },
-  {
-    id: "educational-content-and-guidance",
-    index: "03",
-    title: "Educational Content & Guidance",
-    subtitle:
-      "Daily contemplative praxis, micro-learning field notes, and actionable clinical toolkits for organizations and communities.",
-    tags: "Daily Praxis • Micro-Learning • Open Toolkits",
-    body: "Accessible audio contemplation, daily field notes, and interactive toolkits formulated for immediate practical application. We demystify ancient wisdom and modern clinical practices into actionable, unpretentious five-minute daily practices.",
-    extendedBody:
-      "Ideal for community organizations, educators, and civic institutions seeking turnkey audio libraries, printed field manuals, and structured daily micro-learning tracks without multi-month scheduling overhead.",
-    format: "Audio Library & Field Manuals",
-    syllabusHighlights: [
-      "Guided Five-Minute Somatic & Audio Praxis",
-      "Printable Educator & Community Field Notes",
-      "Relational Safety & Conflict Repair Toolkits",
-      "Turnkey Institutional Library Integration",
-    ],
-    youtubeUrl: "https://www.youtube.com/watch?v=w6T02g5hnT4",
-    imageSrc: "/images/offering-guidance.jpg",
-    imageAlt: "Everyday contemplative praxis in action",
-    caption: "Digital Repository // Free Access",
-    frameClassName: "bg-primary-container",
-    accentClassName: "-right-3 -top-3 h-1/2 w-1/2 bg-secondary-container",
-    imageClassName: "",
-  },
-];
+async function LiveCourseCount() {
+  const publishedCourses = await getPublishedCourses();
+  return <>{publishedCourses.length}</>;
+}
+
+async function LiveCourseSummaryCard() {
+  const publishedCourses = await getPublishedCourses();
+
+  return (
+    <div className="border border-primary/10 bg-surface-container-low p-space-lg sm:p-space-xl">
+      <p className="font-display text-label-xs font-bold uppercase tracking-[0.2em] text-secondary">
+        Program Index // At a Glance
+      </p>
+      <p className="mt-space-xs font-display text-headline-md uppercase text-primary">
+        {String(publishedCourses.length).padStart(2, "0")} Core Tracks
+      </p>
+      {publishedCourses.length === 0 ? (
+        <p className="mt-space-md border-y border-primary/10 py-space-md text-body-sm text-on-surface-variant">
+          No published courses are currently active in the catalogue.
+        </p>
+      ) : (
+        <ul className="mt-space-md flex flex-col divide-y divide-primary/10 border-y border-primary/10">
+          {publishedCourses.map((course) => (
+            <li key={course.id} className="py-space-sm">
+              <a
+                className="group flex items-center justify-between gap-space-sm text-body-sm font-medium text-primary transition-colors hover:text-secondary"
+                href={`#${course.slug || course.id}`}
+              >
+                <span className="flex items-center gap-space-xs">
+                  <span className="font-mono text-[11px] font-bold text-secondary">
+                    {course.index_code}
+                  </span>
+                  <span>{course.title}</span>
+                </span>
+                <ArrowForwardIcon className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-space-md text-body-sm text-on-surface-variant">
+        Subsidized tuition grants are available for accredited educators and community stewards.
+      </p>
+    </div>
+  );
+}
 
 async function LiveCourseCatalog() {
-  const coursesData = await getCourses();
-  const publishedCourses = coursesData.filter((c) => c.status === "published");
-  const courses: readonly CourseOffering[] =
-    publishedCourses.length > 0
-      ? publishedCourses.map(courseItemToOffering)
-      : INITIAL_FALLBACK_COURSES;
+  const publishedCourses = await getPublishedCourses();
+  const courses: readonly CourseOffering[] = publishedCourses.map(courseItemToOffering);
 
   return <CourseQuoteSection courses={courses} />;
 }
@@ -129,7 +94,7 @@ export default function CoursesPage() {
             </p>
           </div>
           <p className="font-display text-label-xs uppercase tracking-widest text-on-surface-variant">
-            {`0${INITIAL_FALLBACK_COURSES.length} Core Offerings // 2026 Academic Cycle`}
+            Core Offerings // 2026 Academic Cycle
           </p>
         </div>
 
@@ -164,7 +129,7 @@ export default function CoursesPage() {
                   className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-8 font-display text-label-md font-semibold uppercase tracking-wider text-cream shadow-sm transition-all duration-200 hover:bg-secondary hover:text-on-secondary active:scale-[0.98]"
                   href="#course-catalog"
                 >
-                  Inspect {INITIAL_FALLBACK_COURSES.length} Courses
+                  Inspect Courses
                 </a>
                 <Link
                   className="group inline-flex min-h-12 items-center gap-space-xs rounded-full border border-primary/20 px-6 font-display text-label-md font-semibold uppercase tracking-wider text-primary transition-all duration-200 hover:border-primary hover:bg-primary/5 active:scale-[0.98]"
@@ -183,36 +148,13 @@ export default function CoursesPage() {
 
             {/* Right Column Summary Card */}
             <div className="lg:col-span-4">
-              <div className="border border-primary/10 bg-surface-container-low p-space-lg sm:p-space-xl">
-                <p className="font-display text-label-xs font-bold uppercase tracking-[0.2em] text-secondary">
-                  Program Index // At a Glance
-                </p>
-                <p className="mt-space-xs font-display text-headline-md uppercase text-primary">
-                  0{INITIAL_FALLBACK_COURSES.length} Core Tracks
-                </p>
-                <ul className="mt-space-md flex flex-col divide-y divide-primary/10 border-y border-primary/10">
-                  {INITIAL_FALLBACK_COURSES.map((course) => (
-                    <li key={course.id} className="py-space-sm">
-                      <a
-                        className="group flex items-center justify-between gap-space-sm text-body-sm font-medium text-primary transition-colors hover:text-secondary"
-                        href={`#${course.id}`}
-                      >
-                        <span className="flex items-center gap-space-xs">
-                          <span className="font-mono text-[11px] font-bold text-secondary">
-                            {course.index}
-                          </span>
-                          <span>{course.title}</span>
-                        </span>
-                        <ArrowForwardIcon className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-space-md text-body-sm text-on-surface-variant">
-                  Subsidized tuition grants are available for accredited educators and community
-                  stewards.
-                </p>
-              </div>
+              <Suspense
+                fallback={
+                  <div className="h-64 animate-pulse border border-primary/10 bg-surface-container-low p-space-lg sm:p-space-xl" />
+                }
+              >
+                <LiveCourseSummaryCard />
+              </Suspense>
             </div>
           </div>
 
@@ -223,7 +165,10 @@ export default function CoursesPage() {
                 Active Programs
               </p>
               <p className="mt-1 font-display text-title-md font-bold text-primary">
-                0{INITIAL_FALLBACK_COURSES.length} Core Offerings
+                <Suspense fallback="—">
+                  <LiveCourseCount />
+                </Suspense>{" "}
+                Core Offerings
               </p>
             </div>
             <div>

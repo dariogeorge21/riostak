@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   createVideoAction,
@@ -22,6 +23,7 @@ interface VideoManagerProps {
 }
 
 export default function VideoManager({ initialVideos }: VideoManagerProps) {
+  const router = useRouter();
   const [videos, setVideos] = useState<VideoItem[]>(initialVideos);
   const [isCreating, setIsCreating] = useState(false);
   const [editingVideoId, setEditingVideoId] = useState<string | null>(null);
@@ -43,6 +45,20 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
     return matchesSearch && matchesStatus;
   });
 
+  const syncFromApi = async () => {
+    try {
+      const res = await fetch("/api/videos?scope=all", { cache: "no-store" });
+      if (res.ok) {
+        const json = (await res.json()) as { items?: VideoItem[] };
+        if (Array.isArray(json.items)) {
+          setVideos(json.items);
+        }
+      }
+    } finally {
+      router.refresh();
+    }
+  };
+
   const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormError(null);
@@ -52,29 +68,7 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
       const res = await createVideoAction(formData);
       if (res.success) {
         setIsCreating(false);
-        const takeaways = (formData.get("key_takeaways")?.toString() || "")
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        const title = formData.get("title")?.toString().trim() || "";
-        const newVideo: VideoItem = {
-          id: `temp-${Date.now()}`,
-          slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
-          index_code: formData.get("index_code")?.toString().trim() || "V-04",
-          category: formData.get("category")?.toString().trim() || "Lectures",
-          title,
-          description: formData.get("description")?.toString().trim() || "",
-          youtube_url: formData.get("youtube_url")?.toString().trim() || "",
-          duration: formData.get("duration")?.toString().trim() || "15:00",
-          speaker_name: formData.get("speaker_name")?.toString().trim() || "RIOSTAK Faculty",
-          speaker_title: formData.get("speaker_title")?.toString().trim() || "Academic Fellow",
-          key_takeaways: takeaways,
-          status: (formData.get("status")?.toString() as "published" | "draft") || "published",
-          sort_order: Number.parseInt(formData.get("sort_order")?.toString() || "0", 10) || 0,
-          published_at: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-        };
-        setVideos((prev) => [newVideo, ...prev]);
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to create video entry.");
       }
@@ -90,32 +84,7 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
       const res = await updateVideoAction(id, formData);
       if (res.success) {
         setEditingVideoId(null);
-        const takeaways = (formData.get("key_takeaways")?.toString() || "")
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        setVideos((prev) =>
-          prev.map((v) =>
-            v.id === id
-              ? {
-                  ...v,
-                  title: formData.get("title")?.toString().trim() || v.title,
-                  index_code: formData.get("index_code")?.toString().trim() || v.index_code,
-                  category: formData.get("category")?.toString().trim() || v.category,
-                  description: formData.get("description")?.toString().trim() || v.description,
-                  youtube_url: formData.get("youtube_url")?.toString().trim() || v.youtube_url,
-                  duration: formData.get("duration")?.toString().trim() || v.duration,
-                  speaker_name: formData.get("speaker_name")?.toString().trim() || v.speaker_name,
-                  speaker_title: formData.get("speaker_title")?.toString().trim() || v.speaker_title,
-                  key_takeaways: takeaways,
-                  status: (formData.get("status")?.toString() as "published" | "draft") || v.status,
-                  sort_order:
-                    Number.parseInt(formData.get("sort_order")?.toString() || "0", 10) ||
-                    v.sort_order,
-                }
-              : v
-          )
-        );
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to update video entry.");
       }
@@ -128,8 +97,8 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
       const res = await deleteVideoAction(id);
       setPendingAction(null);
       if (res.success) {
-        setVideos((prev) => prev.filter((v) => v.id !== id));
         setDeletingVideoId(null);
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to delete video entry.");
       }
@@ -142,13 +111,9 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
       const res = await toggleVideoStatusAction(video.id, video.status);
       setPendingAction(null);
       if (res.success) {
-        setVideos((prev) =>
-          prev.map((v) =>
-            v.id === video.id
-              ? { ...v, status: v.status === "published" ? "draft" : "published" }
-              : v
-          )
-        );
+        await syncFromApi();
+      } else {
+        setFormError(res.error || "Failed to toggle video status.");
       }
     });
   };
@@ -377,8 +342,20 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
       </div>
 
       {/* Video List */}
-      <div className="divide-y divide-primary/15 border-y border-primary/15">
-        {filteredVideos.map((video) => {
+      {filteredVideos.length === 0 ? (
+        <div className="border border-primary/15 bg-surface-container-low p-space-xl text-center">
+          <p className="font-display text-title-md uppercase text-primary">
+            {videos.length === 0 ? "No Videos in Database" : "No Matching Videos"}
+          </p>
+          <p className="mt-space-xs text-body-sm text-on-surface-variant">
+            {videos.length === 0
+              ? 'Click "+ Add Video" above to create your first video record.'
+              : "Adjust your search or status filter to view videos."}
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-primary/15 border-y border-primary/15">
+          {filteredVideos.map((video) => {
           const isEditing = editingVideoId === video.id;
           const isDeleting = deletingVideoId === video.id;
 
@@ -629,7 +606,8 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

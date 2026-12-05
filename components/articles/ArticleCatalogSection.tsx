@@ -18,13 +18,34 @@ interface ArticleCatalogSectionProps {
   articles: readonly ArticleItem[];
 }
 
-export default function ArticleCatalogSection({ articles }: ArticleCatalogSectionProps) {
+export default function ArticleCatalogSection({ articles: initialArticles }: ArticleCatalogSectionProps) {
+  const [articles, setArticles] = useState<readonly ArticleItem[]>(initialArticles);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeReadingId, setActiveReadingId] = useState<string | null>(null);
   const [readerFont, setReaderFont] = useState<ReaderFontMode>("serif");
   const [readerSize, setReaderSize] = useState<ReaderSizeMode>("md");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const syncArticles = async () => {
+      try {
+        const res = await fetch("/api/articles", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = (await res.json()) as { items?: ArticleItem[] };
+        if (active && Array.isArray(json.items)) {
+          setArticles(json.items);
+        }
+      } catch {
+        // Keep server-rendered DB state if client refresh fails
+      }
+    };
+    syncArticles();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories = ["All", ...Array.from(new Set(articles.map((a) => a.category)))];
 

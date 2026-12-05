@@ -6,10 +6,10 @@ import Framework from "@/components/landingPage/Framework";
 import Initiatives from "@/components/landingPage/Initiatives";
 import Impact from "@/components/landingPage/Impact";
 import Contact from "@/components/landingPage/Contact";
-import { getCourses } from "@/app/actions/courseActions";
+import { getPublishedCourses } from "@/app/actions/courseActions";
 
 async function LiveInitiatives() {
-  const courses = await getCourses();
+  const courses = await getPublishedCourses();
   return <Initiatives courses={courses} />;
 }
 

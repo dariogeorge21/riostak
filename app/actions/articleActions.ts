@@ -1,34 +1,39 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { type ArticleItem, INITIAL_SEED_ARTICLES } from "@/utils/articleTypes";
+import { connection } from "next/server";
+import { type ArticleItem } from "@/utils/articleTypes";
 import { getAdminSession } from "@/utils/auth";
 import { createPublicSupabaseClient, createServerSupabaseClient } from "@/utils/supabase/server";
 
 export type { ArticleItem };
 
-/** Fetches all articles from Supabase or falls back to initial seed data. */
+/** Fetches all articles directly from Supabase (no fallback data). */
 export async function getArticles(): Promise<ArticleItem[]> {
+  await connection();
   try {
-    const supabase = createPublicSupabaseClient();
+    const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase
       .from("articles")
       .select("*")
       .order("index_code", { ascending: true })
       .order("published_at", { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      return data as ArticleItem[];
+    if (error) {
+      console.error("getArticles Supabase error:", error.message);
+      return [];
     }
-  } catch (err) {
-    console.warn("getArticles could not query Supabase, using initial seed data:", err);
-  }
 
-  return [...INITIAL_SEED_ARTICLES];
+    return (data ?? []) as ArticleItem[];
+  } catch (err) {
+    console.error("getArticles error:", err);
+    return [];
+  }
 }
 
-/** Fetches only published articles for public display. */
+/** Fetches only published articles directly from Supabase (no fallback data). */
 export async function getPublishedArticles(): Promise<ArticleItem[]> {
+  await connection();
   try {
     const supabase = createPublicSupabaseClient();
     const { data, error } = await supabase
@@ -38,14 +43,16 @@ export async function getPublishedArticles(): Promise<ArticleItem[]> {
       .order("index_code", { ascending: true })
       .order("published_at", { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      return data as ArticleItem[];
+    if (error) {
+      console.error("getPublishedArticles Supabase error:", error.message);
+      return [];
     }
-  } catch (err) {
-    console.warn("getPublishedArticles could not query Supabase, using initial seed data:", err);
-  }
 
-  return INITIAL_SEED_ARTICLES.filter((a) => a.status === "published");
+    return (data ?? []) as ArticleItem[];
+  } catch (err) {
+    console.error("getPublishedArticles error:", err);
+    return [];
+  }
 }
 
 /** Creates a new article entry. */

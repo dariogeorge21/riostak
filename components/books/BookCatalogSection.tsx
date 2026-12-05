@@ -8,12 +8,33 @@ interface BookCatalogSectionProps {
   books: readonly BookItem[];
 }
 
-export default function BookCatalogSection({ books }: BookCatalogSectionProps) {
+export default function BookCatalogSection({ books: initialBooks }: BookCatalogSectionProps) {
+  const [books, setBooks] = useState<readonly BookItem[]>(initialBooks);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
   const [lastBookId, setLastBookId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const syncBooks = async () => {
+      try {
+        const res = await fetch("/api/books", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = (await res.json()) as { items?: BookItem[] };
+        if (active && Array.isArray(json.items)) {
+          setBooks(json.items);
+        }
+      } catch {
+        // Keep server-rendered DB state if client refresh fails
+      }
+    };
+    syncBooks();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories = ["All", ...Array.from(new Set(books.map((b) => b.category)))];
 

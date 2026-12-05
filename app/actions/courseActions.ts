@@ -1,29 +1,56 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { getAdminSession } from "@/utils/auth";
-import { type CourseItem, INITIAL_SEED_COURSES } from "@/utils/courseTypes";
+import { type CourseItem } from "@/utils/courseTypes";
 import { createPublicSupabaseClient, createServerSupabaseClient } from "@/utils/supabase/server";
 
 export type { CourseItem };
 
-/** Fetches courses from Supabase or fallback to initial seed courses. */
+/** Fetches all courses directly from Supabase (no fallback data). */
 export async function getCourses(): Promise<CourseItem[]> {
+  await connection();
   try {
-    const supabase = createPublicSupabaseClient();
+    const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase
       .from("courses")
       .select("*")
       .order("sort_order", { ascending: true });
 
-    if (!error && data && data.length > 0) {
-      return data as CourseItem[];
+    if (error) {
+      console.error("getCourses Supabase error:", error.message);
+      return [];
     }
-  } catch (err) {
-    console.warn("getCourses could not query Supabase, using initial seed data:", err);
-  }
 
-  return [...INITIAL_SEED_COURSES];
+    return (data ?? []) as CourseItem[];
+  } catch (err) {
+    console.error("getCourses error:", err);
+    return [];
+  }
+}
+
+/** Fetches only published courses directly from Supabase (no fallback data). */
+export async function getPublishedCourses(): Promise<CourseItem[]> {
+  await connection();
+  try {
+    const supabase = createPublicSupabaseClient();
+    const { data, error } = await supabase
+      .from("courses")
+      .select("*")
+      .eq("status", "published")
+      .order("sort_order", { ascending: true });
+
+    if (error) {
+      console.error("getPublishedCourses Supabase error:", error.message);
+      return [];
+    }
+
+    return (data ?? []) as CourseItem[];
+  } catch (err) {
+    console.error("getPublishedCourses error:", err);
+    return [];
+  }
 }
 
 /** Creates a new course offering */

@@ -1,35 +1,40 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { getAdminSession } from "@/utils/auth";
 import { createPublicSupabaseClient, createServerSupabaseClient } from "@/utils/supabase/server";
-import { INITIAL_SEED_VIDEOS, type VideoItem } from "@/utils/videoTypes";
+import { type VideoItem } from "@/utils/videoTypes";
 import { isValidYoutubeUrl } from "@/utils/youtube";
 
 export type { VideoItem };
 
-/** Fetches all videos from Supabase or falls back to initial seed data. */
+/** Fetches all videos directly from Supabase (no fallback data). */
 export async function getVideos(): Promise<VideoItem[]> {
+  await connection();
   try {
-    const supabase = createPublicSupabaseClient();
+    const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase
       .from("videos")
       .select("*")
       .order("sort_order", { ascending: true })
       .order("published_at", { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      return data as VideoItem[];
+    if (error) {
+      console.error("getVideos Supabase error:", error.message);
+      return [];
     }
-  } catch (err) {
-    console.warn("getVideos could not query Supabase, using initial seed data:", err);
-  }
 
-  return [...INITIAL_SEED_VIDEOS];
+    return (data ?? []) as VideoItem[];
+  } catch (err) {
+    console.error("getVideos error:", err);
+    return [];
+  }
 }
 
-/** Fetches only published videos for public display. */
+/** Fetches only published videos directly from Supabase (no fallback data). */
 export async function getPublishedVideos(): Promise<VideoItem[]> {
+  await connection();
   try {
     const supabase = createPublicSupabaseClient();
     const { data, error } = await supabase
@@ -39,14 +44,16 @@ export async function getPublishedVideos(): Promise<VideoItem[]> {
       .order("sort_order", { ascending: true })
       .order("published_at", { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      return data as VideoItem[];
+    if (error) {
+      console.error("getPublishedVideos Supabase error:", error.message);
+      return [];
     }
-  } catch (err) {
-    console.warn("getPublishedVideos could not query Supabase, using initial seed data:", err);
-  }
 
-  return INITIAL_SEED_VIDEOS.filter((v) => v.status === "published");
+    return (data ?? []) as VideoItem[];
+  } catch (err) {
+    console.error("getPublishedVideos error:", err);
+    return [];
+  }
 }
 
 function parseVideoFormData(formData: FormData) {

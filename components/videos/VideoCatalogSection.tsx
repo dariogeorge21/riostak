@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { VideoItem } from "@/app/actions/videoActions";
 import { ArrowForwardIcon, VerifiedIcon } from "@/components/Icons";
 import { getYoutubeEmbedUrl } from "@/utils/youtube";
@@ -9,11 +9,32 @@ interface VideoCatalogSectionProps {
   videos: readonly VideoItem[];
 }
 
-export default function VideoCatalogSection({ videos }: VideoCatalogSectionProps) {
+export default function VideoCatalogSection({ videos: initialVideos }: VideoCatalogSectionProps) {
+  const [videos, setVideos] = useState<readonly VideoItem[]>(initialVideos);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [activeVideoId, setActiveVideoId] = useState<string>(videos[0]?.id ?? "");
+  const [activeVideoId, setActiveVideoId] = useState<string>(initialVideos[0]?.id ?? "");
   const [isStageOpen, setIsStageOpen] = useState<boolean>(true);
+
+  useEffect(() => {
+    let active = true;
+    const syncVideos = async () => {
+      try {
+        const res = await fetch("/api/videos", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = (await res.json()) as { items?: VideoItem[] };
+        if (active && Array.isArray(json.items)) {
+          setVideos(json.items);
+        }
+      } catch {
+        // Keep server-rendered DB state if client refresh fails
+      }
+    };
+    syncVideos();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const categories = ["All", ...Array.from(new Set(videos.map((v) => v.category)))];
 

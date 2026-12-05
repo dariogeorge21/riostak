@@ -1,34 +1,39 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { getAdminSession } from "@/utils/auth";
-import { type BookItem, INITIAL_SEED_BOOKS } from "@/utils/bookTypes";
+import { type BookItem } from "@/utils/bookTypes";
 import { createPublicSupabaseClient, createServerSupabaseClient } from "@/utils/supabase/server";
 
 export type { BookItem };
 
-/** Fetches all books from Supabase or falls back to initial seed data. */
+/** Fetches all books directly from Supabase (no fallback data). */
 export async function getBooks(): Promise<BookItem[]> {
+  await connection();
   try {
-    const supabase = createPublicSupabaseClient();
+    const supabase = await createServerSupabaseClient();
     const { data, error } = await supabase
       .from("books")
       .select("*")
       .order("sort_order", { ascending: true })
       .order("published_at", { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      return data as BookItem[];
+    if (error) {
+      console.error("getBooks Supabase error:", error.message);
+      return [];
     }
-  } catch (err) {
-    console.warn("getBooks could not query Supabase, using initial seed data:", err);
-  }
 
-  return [...INITIAL_SEED_BOOKS];
+    return (data ?? []) as BookItem[];
+  } catch (err) {
+    console.error("getBooks error:", err);
+    return [];
+  }
 }
 
-/** Fetches only published books for public display. */
+/** Fetches only published books directly from Supabase (no fallback data). */
 export async function getPublishedBooks(): Promise<BookItem[]> {
+  await connection();
   try {
     const supabase = createPublicSupabaseClient();
     const { data, error } = await supabase
@@ -38,14 +43,16 @@ export async function getPublishedBooks(): Promise<BookItem[]> {
       .order("sort_order", { ascending: true })
       .order("published_at", { ascending: false });
 
-    if (!error && data && data.length > 0) {
-      return data as BookItem[];
+    if (error) {
+      console.error("getPublishedBooks Supabase error:", error.message);
+      return [];
     }
-  } catch (err) {
-    console.warn("getPublishedBooks could not query Supabase, using initial seed data:", err);
-  }
 
-  return INITIAL_SEED_BOOKS.filter((b) => b.status === "published");
+    return (data ?? []) as BookItem[];
+  } catch (err) {
+    console.error("getPublishedBooks error:", err);
+    return [];
+  }
 }
 
 function parseBookFormData(formData: FormData) {

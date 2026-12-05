@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   type ArticleItem,
@@ -9,7 +10,7 @@ import {
   updateArticleAction,
 } from "@/app/actions/articleActions";
 import { ArrowForwardIcon, SpinnerIcon } from "@/components/Icons";
-import { getMarkdownStats, normalizeMarkdown } from "@/utils/markdown";
+import { normalizeMarkdown } from "@/utils/markdown";
 import RichMarkdownEditor from "./RichMarkdownEditor";
 
 const ARTICLE_CATEGORIES = [
@@ -24,6 +25,7 @@ interface ArticleManagerProps {
 }
 
 export default function ArticleManager({ initialArticles }: ArticleManagerProps) {
+  const router = useRouter();
   const [articles, setArticles] = useState<ArticleItem[]>(initialArticles);
   const [isCreating, setIsCreating] = useState(false);
   const [createKey, setCreateKey] = useState(0);
@@ -47,6 +49,20 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
     return matchesSearch && matchesStatus;
   });
 
+  const syncFromApi = async () => {
+    try {
+      const res = await fetch("/api/articles?scope=all", { cache: "no-store" });
+      if (res.ok) {
+        const json = (await res.json()) as { items?: ArticleItem[] };
+        if (Array.isArray(json.items)) {
+          setArticles(json.items);
+        }
+      }
+    } finally {
+      router.refresh();
+    }
+  };
+
   const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormError(null);
@@ -57,25 +73,7 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
       if (res.success) {
         setIsCreating(false);
         setCreateKey((prev) => prev + 1);
-        const rawContent = normalizeMarkdown(formData.get("content")?.toString() || "");
-        const computedTime = getMarkdownStats(rawContent).readingTime;
-        const title = formData.get("title")?.toString().trim() || "";
-        const newArticle: ArticleItem = {
-          id: `temp-${Date.now()}`,
-          title,
-          slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
-          index_code: formData.get("index_code")?.toString().trim() || "A-04",
-          category: formData.get("category")?.toString().trim() || "Research Briefs",
-          excerpt: formData.get("excerpt")?.toString().trim() || "",
-          content: rawContent,
-          author_name: formData.get("author_name")?.toString().trim() || "RIOSTAK Fellowship",
-          author_title: formData.get("author_title")?.toString().trim() || "Academic Secretariat",
-          reading_time: formData.get("reading_time")?.toString().trim() || computedTime,
-          status: (formData.get("status")?.toString() as "published" | "draft") || "published",
-          published_at: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-        };
-        setArticles((prev) => [newArticle, ...prev]);
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to create article.");
       }
@@ -86,30 +84,13 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
     e.preventDefault();
     setFormError(null);
     const formData = new FormData(e.currentTarget);
+    formData.set("content", normalizeMarkdown(formData.get("content")?.toString() || ""));
 
     startTransition(async () => {
       const res = await updateArticleAction(id, formData);
       if (res.success) {
         setEditingArticleId(null);
-        const rawContent = normalizeMarkdown(formData.get("content")?.toString() || "");
-        setArticles((prev) =>
-          prev.map((a) =>
-            a.id === id
-              ? {
-                  ...a,
-                  title: formData.get("title")?.toString().trim() || a.title,
-                  index_code: formData.get("index_code")?.toString().trim() || a.index_code,
-                  category: formData.get("category")?.toString().trim() || a.category,
-                  excerpt: formData.get("excerpt")?.toString().trim() || a.excerpt,
-                  content: rawContent,
-                  author_name: formData.get("author_name")?.toString().trim() || a.author_name,
-                  author_title: formData.get("author_title")?.toString().trim() || a.author_title,
-                  reading_time: formData.get("reading_time")?.toString().trim() || a.reading_time,
-                  status: (formData.get("status")?.toString() as "published" | "draft") || a.status,
-                }
-              : a
-          )
-        );
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to update article.");
       }
@@ -122,8 +103,8 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
       const res = await deleteArticleAction(id);
       setPendingAction(null);
       if (res.success) {
-        setArticles((prev) => prev.filter((a) => a.id !== id));
         setDeletingArticleId(null);
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to delete article.");
       }
@@ -136,13 +117,9 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
       const res = await toggleArticleStatusAction(article.id, article.status);
       setPendingAction(null);
       if (res.success) {
-        setArticles((prev) =>
-          prev.map((a) =>
-            a.id === article.id
-              ? { ...a, status: a.status === "published" ? "draft" : "published" }
-              : a
-          )
-        );
+        await syncFromApi();
+      } else {
+        setFormError(res.error || "Failed to toggle article status.");
       }
     });
   };
@@ -361,8 +338,20 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
       </div>
 
       {/* Article List */}
-      <div className="divide-y divide-primary/15 border-y border-primary/15">
-        {filteredArticles.map((article) => {
+      {filteredArticles.length === 0 ? (
+        <div className="border border-primary/15 bg-surface-container-low p-space-xl text-center">
+          <p className="font-display text-title-md uppercase text-primary">
+            {articles.length === 0 ? "No Articles in Database" : "No Matching Articles"}
+          </p>
+          <p className="mt-space-xs text-body-sm text-on-surface-variant">
+            {articles.length === 0
+              ? 'Click "+ Add Article" above to create your first article record.'
+              : "Adjust your search or status filter to view articles."}
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-primary/15 border-y border-primary/15">
+          {filteredArticles.map((article) => {
           const isEditing = editingArticleId === article.id;
           const isDeleting = deletingArticleId === article.id;
 
@@ -600,7 +589,8 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

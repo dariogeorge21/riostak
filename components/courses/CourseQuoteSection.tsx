@@ -220,6 +220,23 @@ export default function CourseQuoteSection({
 }: {
   courses: readonly CourseOffering[];
 }) {
+  if (courses.length === 0) {
+    return (
+      <div className="border border-primary/15 bg-surface-container-lowest p-space-2xl text-center">
+        <p className="font-display text-label-xs font-bold uppercase tracking-widest text-secondary">
+          Curriculum Catalogue In Curation
+        </p>
+        <p className="mt-space-sm font-display text-title-md uppercase text-primary">
+          No Published Courses Available
+        </p>
+        <p className="mx-auto mt-space-xs max-w-md text-body-sm text-on-surface-variant">
+          No published course offerings are currently available in the database. Publish a course in
+          the Secretariat Console or check back soon.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col">
       {courses.map((course, index) => (

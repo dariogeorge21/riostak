@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   type BookItem,
@@ -22,6 +23,7 @@ interface BookManagerProps {
 }
 
 export default function BookManager({ initialBooks }: BookManagerProps) {
+  const router = useRouter();
   const [books, setBooks] = useState<BookItem[]>(initialBooks);
   const [isCreating, setIsCreating] = useState(false);
   const [editingBookId, setEditingBookId] = useState<string | null>(null);
@@ -43,6 +45,20 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
     return matchesSearch && matchesStatus;
   });
 
+  const syncFromApi = async () => {
+    try {
+      const res = await fetch("/api/books?scope=all", { cache: "no-store" });
+      if (res.ok) {
+        const json = (await res.json()) as { items?: BookItem[] };
+        if (Array.isArray(json.items)) {
+          setBooks(json.items);
+        }
+      }
+    } finally {
+      router.refresh();
+    }
+  };
+
   const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormError(null);
@@ -52,33 +68,7 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
       const res = await createBookAction(formData);
       if (res.success) {
         setIsCreating(false);
-        const takeaways = (formData.get("key_takeaways")?.toString() || "")
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        const title = formData.get("title")?.toString().trim() || "";
-        const newBook: BookItem = {
-          id: `temp-${Date.now()}`,
-          slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
-          index_code: formData.get("index_code")?.toString().trim() || "B-04",
-          category: formData.get("category")?.toString().trim() || "Foundational Texts",
-          title,
-          subtitle: formData.get("subtitle")?.toString().trim() || "",
-          author: formData.get("author")?.toString().trim() || "RIOSTAK Fellowship",
-          isbn: formData.get("isbn")?.toString().trim() || "",
-          publication_year: formData.get("publication_year")?.toString().trim() || "2026",
-          page_count: Number.parseInt(formData.get("page_count")?.toString() || "240", 10) || 240,
-          publisher: formData.get("publisher")?.toString().trim() || "RIOSTAK Press",
-          synopsis: formData.get("synopsis")?.toString().trim() || "",
-          key_takeaways: takeaways,
-          cover_image: formData.get("cover_image")?.toString().trim() || null,
-          external_url: formData.get("external_url")?.toString().trim() || null,
-          status: (formData.get("status")?.toString() as "published" | "draft") || "published",
-          sort_order: Number.parseInt(formData.get("sort_order")?.toString() || "0", 10) || 0,
-          published_at: new Date().toISOString(),
-          created_at: new Date().toISOString(),
-        };
-        setBooks((prev) => [newBook, ...prev]);
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to create book entry.");
       }
@@ -94,36 +84,7 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
       const res = await updateBookAction(id, formData);
       if (res.success) {
         setEditingBookId(null);
-        const takeaways = (formData.get("key_takeaways")?.toString() || "")
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        setBooks((prev) =>
-          prev.map((b) =>
-            b.id === id
-              ? {
-                  ...b,
-                  title: formData.get("title")?.toString().trim() || b.title,
-                  subtitle: formData.get("subtitle")?.toString().trim() || "",
-                  index_code: formData.get("index_code")?.toString().trim() || b.index_code,
-                  category: formData.get("category")?.toString().trim() || b.category,
-                  author: formData.get("author")?.toString().trim() || b.author,
-                  isbn: formData.get("isbn")?.toString().trim() || "",
-                  publication_year:
-                    formData.get("publication_year")?.toString().trim() || b.publication_year,
-                  page_count:
-                    Number.parseInt(formData.get("page_count")?.toString() || "240", 10) ||
-                    b.page_count,
-                  publisher: formData.get("publisher")?.toString().trim() || b.publisher,
-                  synopsis: formData.get("synopsis")?.toString().trim() || b.synopsis,
-                  key_takeaways: takeaways,
-                  cover_image: formData.get("cover_image")?.toString().trim() || null,
-                  external_url: formData.get("external_url")?.toString().trim() || null,
-                  status: (formData.get("status")?.toString() as "published" | "draft") || b.status,
-                }
-              : b
-          )
-        );
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to update book entry.");
       }
@@ -136,8 +97,8 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
       const res = await deleteBookAction(id);
       setPendingAction(null);
       if (res.success) {
-        setBooks((prev) => prev.filter((b) => b.id !== id));
         setDeletingBookId(null);
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to delete book entry.");
       }
@@ -150,13 +111,9 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
       const res = await toggleBookStatusAction(book.id, book.status);
       setPendingAction(null);
       if (res.success) {
-        setBooks((prev) =>
-          prev.map((b) =>
-            b.id === book.id
-              ? { ...b, status: b.status === "published" ? "draft" : "published" }
-              : b
-          )
-        );
+        await syncFromApi();
+      } else {
+        setFormError(res.error || "Failed to toggle book status.");
       }
     });
   };
@@ -430,8 +387,20 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
       </div>
 
       {/* Book List */}
-      <div className="divide-y divide-primary/15 border-y border-primary/15">
-        {filteredBooks.map((book) => {
+      {filteredBooks.length === 0 ? (
+        <div className="border border-primary/15 bg-surface-container-low p-space-xl text-center">
+          <p className="font-display text-title-md uppercase text-primary">
+            {books.length === 0 ? "No Books in Database" : "No Matching Books"}
+          </p>
+          <p className="mt-space-xs text-body-sm text-on-surface-variant">
+            {books.length === 0
+              ? 'Click "+ Add Book" above to create your first book record.'
+              : "Adjust your search or status filter to view books."}
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-primary/15 border-y border-primary/15">
+          {filteredBooks.map((book) => {
           const isEditing = editingBookId === book.id;
           const isDeleting = deletingBookId === book.id;
 
@@ -728,7 +697,8 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

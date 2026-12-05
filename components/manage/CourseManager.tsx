@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   type CourseItem,
@@ -15,6 +16,7 @@ interface CourseManagerProps {
 }
 
 export default function CourseManager({ initialCourses }: CourseManagerProps) {
+  const router = useRouter();
   const [courses, setCourses] = useState<CourseItem[]>(initialCourses);
   const [isCreating, setIsCreating] = useState(false);
   const [editingCourseId, setEditingCourseId] = useState<string | null>(null);
@@ -33,6 +35,20 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
     return matchesSearch && matchesStatus;
   });
 
+  const syncFromApi = async () => {
+    try {
+      const res = await fetch("/api/courses?scope=all", { cache: "no-store" });
+      if (res.ok) {
+        const json = (await res.json()) as { items?: CourseItem[] };
+        if (Array.isArray(json.items)) {
+          setCourses(json.items);
+        }
+      }
+    } finally {
+      router.refresh();
+    }
+  };
+
   const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormError(null);
@@ -42,36 +58,7 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
       const res = await createCourseAction(formData);
       if (res.success) {
         setIsCreating(false);
-        const highlights = (formData.get("syllabus_highlights")?.toString() || "")
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-
-        const newCourse: CourseItem = {
-          id: `temp-${Date.now()}`,
-          slug:
-            formData.get("slug")?.toString() ||
-            formData.get("title")?.toString().toLowerCase().replace(/[^a-z0-9]+/g, "-") ||
-            "",
-          index_code: formData.get("index_code")?.toString() || "04",
-          title: formData.get("title")?.toString() || "",
-          subtitle: formData.get("subtitle")?.toString() || "",
-          tags: formData.get("tags")?.toString() || "Online • Academic Cohort",
-          body: formData.get("body")?.toString() || "",
-          extended_body: formData.get("extended_body")?.toString() || "",
-          format: formData.get("format")?.toString() || "Digital Modules + Live Seminars",
-          syllabus_highlights: highlights,
-          youtube_url:
-            formData.get("youtube_url")?.toString().trim() ||
-            "https://www.youtube.com/watch?v=inpok4MKVLM",
-          image_src: "/images/offering-courses.jpg",
-          image_alt: "RIOSTAK course offering",
-          caption: formData.get("caption")?.toString() || "Curriculum // 2026",
-          status: (formData.get("status")?.toString() as "published" | "draft") || "published",
-          sort_order: courses.length + 1,
-          created_at: new Date().toISOString(),
-        };
-        setCourses((prev) => [...prev, newCourse]);
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to create course offering.");
       }
@@ -87,31 +74,7 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
       const res = await updateCourseAction(id, formData);
       if (res.success) {
         setEditingCourseId(null);
-        const highlights = (formData.get("syllabus_highlights")?.toString() || "")
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean);
-
-        setCourses((prev) =>
-          prev.map((c) =>
-            c.id === id
-              ? {
-                  ...c,
-                  title: formData.get("title")?.toString() || c.title,
-                  index_code: formData.get("index_code")?.toString() || c.index_code,
-                  subtitle: formData.get("subtitle")?.toString() || c.subtitle,
-                  tags: formData.get("tags")?.toString() || c.tags,
-                  body: formData.get("body")?.toString() || c.body,
-                  extended_body: formData.get("extended_body")?.toString() || c.extended_body,
-                  format: formData.get("format")?.toString() || c.format,
-                  syllabus_highlights: highlights.length > 0 ? highlights : c.syllabus_highlights,
-                  youtube_url: formData.get("youtube_url")?.toString() || c.youtube_url,
-                  caption: formData.get("caption")?.toString() || c.caption,
-                  status: (formData.get("status")?.toString() as "published" | "draft") || c.status,
-                }
-              : c
-          )
-        );
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to update course offering.");
       }
@@ -122,8 +85,8 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
     startTransition(async () => {
       const res = await deleteCourseAction(id);
       if (res.success) {
-        setCourses((prev) => prev.filter((c) => c.id !== id));
         setDeletingCourseId(null);
+        await syncFromApi();
       } else {
         setFormError(res.error || "Failed to delete course.");
       }
@@ -131,13 +94,11 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
   };
 
   const handleToggleStatus = (id: string, currentStatus: "published" | "draft" | "archived") => {
-    const nextStatus = currentStatus === "published" ? "draft" : "published";
-    setCourses((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, status: nextStatus } : c))
-    );
-
     startTransition(async () => {
-      await toggleCourseStatusAction(id, currentStatus);
+      const res = await toggleCourseStatusAction(id, currentStatus);
+      if (res.success) {
+        await syncFromApi();
+      }
     });
   };
 
