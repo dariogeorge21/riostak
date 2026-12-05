@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import type { ArticleItem } from "@/app/actions/articleActions";
+import type { BookItem } from "@/app/actions/bookActions";
 import type { ContactSubmissionItem } from "@/app/actions/contactActions";
 import type { CourseItem } from "@/app/actions/courseActions";
 import type { VideoItem } from "@/app/actions/videoActions";
 import type { AdminUser } from "@/utils/auth";
 import ArticleManager from "./ArticleManager";
+import BookManager from "./BookManager";
 import CourseManager from "./CourseManager";
 import ManageSidebar, { type ManageTab } from "./ManageSidebar";
 import SubmissionManager from "./SubmissionManager";
@@ -16,6 +18,7 @@ interface ManageDashboardProps {
   user: AdminUser;
   initialVideos: VideoItem[];
   initialArticles: ArticleItem[];
+  initialBooks: BookItem[];
   initialCourses: CourseItem[];
   initialSubmissions: ContactSubmissionItem[];
 }
@@ -24,6 +27,7 @@ export default function ManageDashboard({
   user,
   initialVideos,
   initialArticles,
+  initialBooks,
   initialCourses,
   initialSubmissions,
 }: ManageDashboardProps) {
@@ -35,6 +39,7 @@ export default function ManageDashboard({
       <ManageSidebar
         activeTab={activeTab}
         articleCount={initialArticles.length}
+        bookCount={initialBooks.length}
         courseCount={initialCourses.length}
         onSelectTab={setActiveTab}
         submissionCount={initialSubmissions.length}
@@ -48,6 +53,8 @@ export default function ManageDashboard({
           <VideoManager initialVideos={initialVideos} />
         ) : activeTab === "articles" ? (
           <ArticleManager initialArticles={initialArticles} />
+        ) : activeTab === "books" ? (
+          <BookManager initialBooks={initialBooks} />
         ) : activeTab === "courses" ? (
           <CourseManager initialCourses={initialCourses} />
         ) : (

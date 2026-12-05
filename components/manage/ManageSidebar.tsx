@@ -5,7 +5,7 @@ import { logoutAction } from "@/app/actions/authActions";
 import Wordmark from "@/components/Wordmark";
 import type { AdminUser } from "@/utils/auth";
 
-export type ManageTab = "videos" | "articles" | "courses" | "submissions";
+export type ManageTab = "videos" | "articles" | "books" | "courses" | "submissions";
 
 interface ManageSidebarProps {
   activeTab: ManageTab;
@@ -13,6 +13,7 @@ interface ManageSidebarProps {
   user: AdminUser;
   videoCount: number;
   articleCount: number;
+  bookCount: number;
   courseCount: number;
   submissionCount: number;
 }
@@ -23,6 +24,7 @@ export default function ManageSidebar({
   user,
   videoCount,
   articleCount,
+  bookCount,
   courseCount,
   submissionCount,
 }: ManageSidebarProps) {
@@ -123,6 +125,43 @@ export default function ManageSidebar({
               }`}
             >
               {articleCount}
+            </span>
+          </button>
+
+          {/* Books Tab */}
+          <button
+            className={`group flex items-center justify-between rounded-xs px-3.5 py-3 text-left transition-all ${
+              activeTab === "books"
+                ? "bg-primary text-cream shadow-xs"
+                : "text-on-surface-variant hover:bg-cream hover:text-primary"
+            }`}
+            onClick={() => onSelectTab("books")}
+            type="button"
+          >
+            <div className="flex items-center gap-space-sm">
+              <svg
+                aria-hidden="true"
+                className={`h-4 w-4 ${activeTab === "books" ? "text-gold" : "text-on-surface-variant"}`}
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+              <span className="font-display text-label-sm uppercase tracking-wider">Books</span>
+            </div>
+            <span
+              className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
+                activeTab === "books"
+                  ? "bg-cream/20 text-cream"
+                  : "bg-surface-container text-on-surface-variant"
+              }`}
+            >
+              {bookCount}
             </span>
           </button>
 
