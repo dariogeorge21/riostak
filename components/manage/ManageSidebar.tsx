@@ -5,13 +5,14 @@ import { logoutAction } from "@/app/actions/authActions";
 import Wordmark from "@/components/Wordmark";
 import type { AdminUser } from "@/utils/auth";
 
-export type ManageTab = "videos" | "courses" | "submissions";
+export type ManageTab = "videos" | "articles" | "courses" | "submissions";
 
 interface ManageSidebarProps {
   activeTab: ManageTab;
   onSelectTab: (tab: ManageTab) => void;
   user: AdminUser;
   videoCount: number;
+  articleCount: number;
   courseCount: number;
   submissionCount: number;
 }
@@ -21,6 +22,7 @@ export default function ManageSidebar({
   onSelectTab,
   user,
   videoCount,
+  articleCount,
   courseCount,
   submissionCount,
 }: ManageSidebarProps) {
@@ -82,6 +84,45 @@ export default function ManageSidebar({
               }`}
             >
               {videoCount}
+            </span>
+          </button>
+
+          {/* Articles Tab */}
+          <button
+            className={`group flex items-center justify-between rounded-xs px-3.5 py-3 text-left transition-all ${
+              activeTab === "articles"
+                ? "bg-primary text-cream shadow-xs"
+                : "text-on-surface-variant hover:bg-cream hover:text-primary"
+            }`}
+            onClick={() => onSelectTab("articles")}
+            type="button"
+          >
+            <div className="flex items-center gap-space-sm">
+              <svg
+                aria-hidden="true"
+                className={`h-4 w-4 ${activeTab === "articles" ? "text-gold" : "text-on-surface-variant"}`}
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" x2="8" y1="13" y2="13" />
+                <line x1="16" x2="8" y1="17" y2="17" />
+              </svg>
+              <span className="font-display text-label-sm uppercase tracking-wider">Articles</span>
+            </div>
+            <span
+              className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
+                activeTab === "articles"
+                  ? "bg-cream/20 text-cream"
+                  : "bg-surface-container text-on-surface-variant"
+              }`}
+            >
+              {articleCount}
             </span>
           </button>
 

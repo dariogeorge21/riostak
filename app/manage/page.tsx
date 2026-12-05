@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { getArticles } from "@/app/actions/articleActions";
 import { getContactSubmissions } from "@/app/actions/contactActions";
 import { getCourses } from "@/app/actions/courseActions";
 import { getVideos } from "@/app/actions/videoActions";
@@ -18,8 +19,9 @@ export default async function ManagePage() {
     redirect("/login");
   }
 
-  const [videos, courses, submissions] = await Promise.all([
+  const [videos, articles, courses, submissions] = await Promise.all([
     getVideos(),
+    getArticles(),
     getCourses(),
     getContactSubmissions(),
   ]);
@@ -27,6 +29,7 @@ export default async function ManagePage() {
   return (
     <div className="min-h-screen w-full bg-background pt-20 text-primary">
       <ManageDashboard
+        initialArticles={articles}
         initialCourses={courses}
         initialSubmissions={submissions}
         initialVideos={videos}
