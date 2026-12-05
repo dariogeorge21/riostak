@@ -160,13 +160,16 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
 
       {/* Create Drawer */}
       <div
-        className={`grid transition-all duration-300 ${
-          isCreating ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        aria-hidden={!isCreating}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+          isCreating ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"
         }`}
       >
         <div className="overflow-hidden">
           <form
-            className="mb-space-md grid grid-cols-1 gap-space-md border border-primary/15 bg-surface-container-low p-space-lg md:grid-cols-2"
+            className={`mb-space-md grid grid-cols-1 gap-space-md border border-primary/15 bg-surface-container-low p-space-lg transition-transform duration-300 ease-out md:grid-cols-2 ${
+              isCreating ? "translate-y-0" : "-translate-y-2"
+            }`}
             key={createKey}
             onSubmit={handleCreateSubmit}
           >
@@ -451,11 +454,21 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
               </div>
 
               {/* Inline Edit Drawer */}
-              {isEditing ? (
-                <form
-                  className="mt-space-md grid grid-cols-1 gap-space-md border border-primary/15 bg-surface-container-low p-space-lg md:grid-cols-2"
-                  onSubmit={(e) => handleUpdateSubmit(article.id, e)}
-                >
+              <div
+                aria-hidden={!isEditing}
+                className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${
+                  isEditing
+                    ? "mt-space-md grid-rows-[1fr] opacity-100"
+                    : "pointer-events-none mt-0 grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <form
+                    className={`grid grid-cols-1 gap-space-md border border-primary/15 bg-surface-container-low p-space-lg transition-transform duration-300 ease-out md:grid-cols-2 ${
+                      isEditing ? "translate-y-0" : "-translate-y-2"
+                    }`}
+                    onSubmit={(e) => handleUpdateSubmit(article.id, e)}
+                  >
                   <div>
                     <label className="mb-1 block font-display text-label-xs uppercase text-primary">
                       Title *
@@ -584,8 +597,9 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                       <span>{isPending ? "Updating..." : "Save Changes"}</span>
                     </button>
                   </div>
-                </form>
-              ) : null}
+                  </form>
+                </div>
+              </div>
             </div>
           );
         })}
