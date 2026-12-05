@@ -19,7 +19,7 @@ export default function DesktopNav({ links, isDark = false }: DesktopNavProps) {
   return (
     <nav
       aria-label="Primary"
-      className={`hidden items-center gap-1 rounded-full border p-1.5 backdrop-blur-md transition-colors duration-300 lg:flex ${
+      className={`hidden items-center gap-0.5 rounded-full border p-1.5 backdrop-blur-md transition-colors duration-300 lg:flex xl:gap-1 ${
         isDark
           ? "border-cream/15 bg-primary-container/75 shadow-[0_4px_24px_-6px_rgba(0,0,0,0.45)]"
           : "border-primary/12 bg-surface-container-lowest/80 shadow-[0_4px_24px_-6px_rgba(0,8,31,0.08)]"
@@ -33,7 +33,7 @@ export default function DesktopNav({ links, isDark = false }: DesktopNavProps) {
           <Link
             key={link.href}
             aria-current={isActive ? "page" : undefined}
-            className={`group relative inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 font-display text-label-md uppercase tracking-[0.14em] transition-all duration-200 ${
+            className={`group relative inline-flex min-h-9 items-center gap-1.5 rounded-full px-2.5 py-1.5 font-display text-[11px] uppercase tracking-[0.12em] transition-all duration-200 xl:px-3.5 xl:text-label-md xl:tracking-[0.14em] ${
               isActive
                 ? isDark
                   ? "bg-cream font-semibold text-primary shadow-xs"

@@ -8,21 +8,21 @@ type FooterColumn = {
 
 const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
-    heading: "01 // Academics",
+    heading: "01 // Library & Media",
     links: [
-      { label: "Curriculum", href: "/#learn" },
-      { label: "Fellowships", href: "/#learn" },
-      { label: "Seminars", href: "/#learn" },
-      { label: "Open Modules", href: "/#library" },
+      { label: "Courses", href: "/courses" },
+      { label: "Videos", href: "/videos" },
+      { label: "Articles", href: "/articles" },
+      { label: "Books", href: "/books" },
     ],
   },
   {
-    heading: "02 // Inquiry",
+    heading: "02 // Institute",
     links: [
-      { label: "Publications", href: "/#research" },
-      { label: "Working Papers", href: "/#research" },
-      { label: "Field Trials", href: "/#impact" },
-      { label: "Faculty", href: "/#about" },
+      { label: "About", href: "/about" },
+      { label: "Framework", href: "/#framework" },
+      { label: "Impact", href: "/#impact" },
+      { label: "Contact", href: "/contact" },
     ],
   },
 ];
