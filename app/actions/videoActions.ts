@@ -225,17 +225,19 @@ export async function toggleVideoStatusAction(
 
   try {
     const supabase = await createServerSupabaseClient();
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("videos")
       .update({
         status: nextStatus,
         published_at: nextStatus === "published" ? new Date().toISOString() : null,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id, status")
+      .single();
 
-    if (error) {
-      return { success: false, error: error.message };
+    if (error || !data) {
+      return { success: false, error: error?.message || "Video record was not updated." };
     }
   } catch (err) {
     console.error("toggleVideoStatusAction error:", err);

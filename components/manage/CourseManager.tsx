@@ -24,6 +24,7 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const filteredCourses = courses.filter((c) => {
@@ -94,10 +95,15 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
   };
 
   const handleToggleStatus = (id: string, currentStatus: "published" | "draft" | "archived") => {
+    setFormError(null);
+    setPendingAction(`toggle:${id}`);
     startTransition(async () => {
       const res = await toggleCourseStatusAction(id, currentStatus);
+      setPendingAction(null);
       if (res.success) {
         await syncFromApi();
+      } else {
+        setFormError(res.error || "Failed to toggle course status.");
       }
     });
   };
@@ -430,16 +436,28 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
                   <div className="flex items-center gap-space-sm">
                     {/* Status Pill / Toggle */}
                     <button
-                      className={`rounded-full px-3 py-1 font-display text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-display text-[10px] font-bold uppercase tracking-wider transition-colors disabled:opacity-50 ${
                         course.status === "published"
                           ? "bg-secondary-container text-on-secondary-container hover:bg-secondary hover:text-on-secondary"
                           : "bg-surface-variant text-on-surface-variant hover:bg-primary hover:text-cream"
                       }`}
+                      disabled={isPending}
                       onClick={() => handleToggleStatus(course.id, course.status)}
-                      title="Click to toggle status"
+                      title={
+                        course.status === "published"
+                          ? "Click to unpublish (switch to draft)"
+                          : "Click to publish"
+                      }
                       type="button"
                     >
-                      {course.status}
+                      {isPending && pendingAction === `toggle:${course.id}` ? (
+                        <>
+                          <SpinnerIcon className="h-3 w-3" />
+                          <span>Updating...</span>
+                        </>
+                      ) : (
+                        <span>{course.status === "published" ? "Unpublish" : "Publish"}</span>
+                      )}
                     </button>
 
                     {/* Edit Trigger */}

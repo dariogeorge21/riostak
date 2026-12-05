@@ -231,16 +231,18 @@ export async function toggleCourseStatusAction(
 
   try {
     const supabase = await createServerSupabaseClient();
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("courses")
       .update({
         status: nextStatus,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", id);
+      .eq("id", id)
+      .select("id, status")
+      .single();
 
-    if (error) {
-      return { success: false, error: error.message };
+    if (error || !data) {
+      return { success: false, error: error?.message || "Course record was not updated." };
     }
   } catch (err) {
     console.error("toggleCourseStatusAction error:", err);
