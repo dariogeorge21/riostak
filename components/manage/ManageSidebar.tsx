@@ -5,12 +5,13 @@ import { logoutAction } from "@/app/actions/authActions";
 import Wordmark from "@/components/Wordmark";
 import type { AdminUser } from "@/utils/auth";
 
-export type ManageTab = "courses" | "submissions";
+export type ManageTab = "videos" | "courses" | "submissions";
 
 interface ManageSidebarProps {
   activeTab: ManageTab;
   onSelectTab: (tab: ManageTab) => void;
   user: AdminUser;
+  videoCount: number;
   courseCount: number;
   submissionCount: number;
 }
@@ -19,6 +20,7 @@ export default function ManageSidebar({
   activeTab,
   onSelectTab,
   user,
+  videoCount,
   courseCount,
   submissionCount,
 }: ManageSidebarProps) {
@@ -46,6 +48,43 @@ export default function ManageSidebar({
 
         {/* Navigation Tabs */}
         <nav aria-label="Management sections" className="flex flex-col gap-1.5">
+          {/* Videos Tab */}
+          <button
+            className={`group flex items-center justify-between rounded-xs px-3.5 py-3 text-left transition-all ${
+              activeTab === "videos"
+                ? "bg-primary text-cream shadow-xs"
+                : "text-on-surface-variant hover:bg-cream hover:text-primary"
+            }`}
+            onClick={() => onSelectTab("videos")}
+            type="button"
+          >
+            <div className="flex items-center gap-space-sm">
+              <svg
+                aria-hidden="true"
+                className={`h-4 w-4 ${activeTab === "videos" ? "text-gold" : "text-on-surface-variant"}`}
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <polygon points="23 7 16 12 23 17 23 7" />
+                <rect height="14" rx="2" ry="2" width="15" x="1" y="5" />
+              </svg>
+              <span className="font-display text-label-sm uppercase tracking-wider">Videos</span>
+            </div>
+            <span
+              className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
+                activeTab === "videos"
+                  ? "bg-cream/20 text-cream"
+                  : "bg-surface-container text-on-surface-variant"
+              }`}
+            >
+              {videoCount}
+            </span>
+          </button>
+
           {/* Courses Tab */}
           <button
             className={`group flex items-center justify-between rounded-xs px-3.5 py-3 text-left transition-all ${
