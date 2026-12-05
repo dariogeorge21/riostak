@@ -1,9 +1,40 @@
 "use client";
 
 import Link from "next/link";
+import { useFormStatus } from "react-dom";
 import { logoutAction } from "@/app/actions/authActions";
+import { SpinnerIcon } from "@/components/Icons";
 import Wordmark from "@/components/Wordmark";
 import type { AdminUser } from "@/utils/auth";
+
+function SignOutButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      className="flex w-full items-center justify-between rounded-xs px-3 py-2 text-left text-body-sm text-red-700 transition-colors hover:bg-red-50 hover:text-red-900 disabled:opacity-60"
+      disabled={pending}
+      type="submit"
+    >
+      <span>{pending ? "Signing out..." : "Sign Out"}</span>
+      {pending ? (
+        <SpinnerIcon className="h-3.5 w-3.5" />
+      ) : (
+        <svg
+          aria-hidden="true"
+          className="h-3.5 w-3.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" x2="9" y1="12" y2="12" />
+        </svg>
+      )}
+    </button>
+  );
+}
 
 export type ManageTab = "videos" | "articles" | "books" | "courses" | "submissions";
 
@@ -270,24 +301,7 @@ export default function ManageSidebar({
           </Link>
 
           <form action={logoutAction}>
-            <button
-              className="flex w-full items-center justify-between rounded-xs px-3 py-2 text-left text-body-sm text-red-700 transition-colors hover:bg-red-50 hover:text-red-900"
-              type="submit"
-            >
-              <span>Sign Out</span>
-              <svg
-                aria-hidden="true"
-                className="h-3.5 w-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <polyline points="16 17 21 12 16 7" />
-                <line x1="21" x2="9" y1="12" y2="12" />
-              </svg>
-            </button>
+            <SignOutButton />
           </form>
         </div>
       </div>

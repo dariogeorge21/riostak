@@ -8,7 +8,7 @@ import {
   updateVideoAction,
   type VideoItem,
 } from "@/app/actions/videoActions";
-import { ArrowForwardIcon } from "@/components/Icons";
+import { ArrowForwardIcon, SpinnerIcon } from "@/components/Icons";
 
 const VIDEO_CATEGORIES = [
   "Lectures",
@@ -29,6 +29,7 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const filteredVideos = videos.filter((v) => {
@@ -122,8 +123,10 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
   };
 
   const handleDelete = (id: string) => {
+    setPendingAction(`delete:${id}`);
     startTransition(async () => {
       const res = await deleteVideoAction(id);
+      setPendingAction(null);
       if (res.success) {
         setVideos((prev) => prev.filter((v) => v.id !== id));
         setDeletingVideoId(null);
@@ -134,8 +137,10 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
   };
 
   const handleToggleStatus = (video: VideoItem) => {
+    setPendingAction(`toggle:${video.id}`);
     startTransition(async () => {
       const res = await toggleVideoStatusAction(video.id, video.status);
+      setPendingAction(null);
       if (res.success) {
         setVideos((prev) =>
           prev.map((v) =>
@@ -334,8 +339,9 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
                 disabled={isPending}
                 type="submit"
               >
+                {isPending ? <SpinnerIcon className="h-3.5 w-3.5" /> : null}
                 <span>{isPending ? "Saving..." : "Create Video"}</span>
-                <ArrowForwardIcon className="h-3.5 w-3.5" />
+                {!isPending ? <ArrowForwardIcon className="h-3.5 w-3.5" /> : null}
               </button>
             </div>
           </form>
@@ -410,12 +416,19 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    className="min-h-9 rounded-full border border-primary/20 px-3.5 font-display text-label-xs uppercase text-primary hover:bg-cream disabled:opacity-50"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 px-3.5 font-display text-label-xs uppercase text-primary hover:bg-cream disabled:opacity-50"
                     disabled={isPending}
                     onClick={() => handleToggleStatus(video)}
                     type="button"
                   >
-                    {video.status === "published" ? "Unpublish" : "Publish"}
+                    {isPending && pendingAction === `toggle:${video.id}` ? (
+                      <>
+                        <SpinnerIcon className="h-3 w-3" />
+                        <span>Updating...</span>
+                      </>
+                    ) : (
+                      <span>{video.status === "published" ? "Unpublish" : "Publish"}</span>
+                    )}
                   </button>
                   <button
                     className="min-h-9 rounded-full bg-primary px-4 font-display text-label-xs uppercase text-cream hover:bg-secondary"
@@ -430,12 +443,19 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
                   {isDeleting ? (
                     <div className="flex items-center gap-1.5">
                       <button
-                        className="min-h-9 rounded-full bg-red-700 px-3.5 font-display text-label-xs uppercase text-white hover:bg-red-800 disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-red-700 px-3.5 font-display text-label-xs uppercase text-white hover:bg-red-800 disabled:opacity-50"
                         disabled={isPending}
                         onClick={() => handleDelete(video.id)}
                         type="button"
                       >
-                        Confirm
+                        {isPending && pendingAction === `delete:${video.id}` ? (
+                          <>
+                            <SpinnerIcon className="h-3 w-3" />
+                            <span>Deleting...</span>
+                          </>
+                        ) : (
+                          <span>Confirm</span>
+                        )}
                       </button>
                       <button
                         className="min-h-9 rounded-full border border-primary/20 px-3 font-display text-label-xs uppercase text-primary"
@@ -596,11 +616,12 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
                       Cancel
                     </button>
                     <button
-                      className="min-h-10 rounded-full bg-primary px-6 font-display text-label-xs font-semibold uppercase text-cream hover:bg-secondary disabled:opacity-50"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-6 font-display text-label-xs font-semibold uppercase text-cream hover:bg-secondary disabled:opacity-50"
                       disabled={isPending}
                       type="submit"
                     >
-                      {isPending ? "Updating..." : "Save Changes"}
+                      {isPending ? <SpinnerIcon className="h-3.5 w-3.5" /> : null}
+                      <span>{isPending ? "Updating..." : "Save Changes"}</span>
                     </button>
                   </div>
                 </form>

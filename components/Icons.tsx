@@ -75,3 +75,29 @@ export function UserAuthIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+/** Compact loading spinner for async button pending states. */
+export function SpinnerIcon({ className = "h-3.5 w-3.5" }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={`animate-spin ${className}`}
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="3"
+      />
+      <path
+        className="opacity-90"
+        d="M12 2a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7V2z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}

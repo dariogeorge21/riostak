@@ -8,7 +8,7 @@ import {
   toggleCourseStatusAction,
   updateCourseAction,
 } from "@/app/actions/courseActions";
-import { ArrowForwardIcon } from "@/components/Icons";
+import { ArrowForwardIcon, SpinnerIcon } from "@/components/Icons";
 
 interface CourseManagerProps {
   initialCourses: CourseItem[];
@@ -408,8 +408,9 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
                     disabled={isPending}
                     type="submit"
                   >
+                    {isPending ? <SpinnerIcon className="h-3.5 w-3.5" /> : null}
                     <span>{isPending ? "Creating..." : "Save Course"}</span>
-                    <ArrowForwardIcon className="h-3 w-3" />
+                    {!isPending ? <ArrowForwardIcon className="h-3 w-3" /> : null}
                   </button>
                 </div>
               </div>
@@ -516,11 +517,13 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
                     </p>
                     <div className="mt-space-sm flex items-center gap-space-sm">
                       <button
-                        className="rounded-full bg-red-700 px-4 py-1.5 font-display text-label-xs font-bold uppercase text-white hover:bg-red-800"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-red-700 px-4 py-1.5 font-display text-label-xs font-bold uppercase text-white hover:bg-red-800 disabled:opacity-50"
+                        disabled={isPending}
                         onClick={() => handleDelete(course.id)}
                         type="button"
                       >
-                        Confirm Delete
+                        {isPending ? <SpinnerIcon className="h-3 w-3" /> : null}
+                        <span>{isPending ? "Deleting..." : "Confirm Delete"}</span>
                       </button>
                       <button
                         className="rounded-full border border-red-300 px-4 py-1.5 font-display text-label-xs uppercase text-red-800 hover:bg-red-100"
@@ -729,8 +732,9 @@ export default function CourseManager({ initialCourses }: CourseManagerProps) {
                               disabled={isPending}
                               type="submit"
                             >
+                              {isPending ? <SpinnerIcon className="h-3.5 w-3.5" /> : null}
                               <span>{isPending ? "Saving..." : "Update Course"}</span>
-                              <ArrowForwardIcon className="h-3 w-3" />
+                              {!isPending ? <ArrowForwardIcon className="h-3 w-3" /> : null}
                             </button>
                           </div>
                         </div>

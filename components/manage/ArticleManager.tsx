@@ -8,7 +8,7 @@ import {
   toggleArticleStatusAction,
   updateArticleAction,
 } from "@/app/actions/articleActions";
-import { ArrowForwardIcon } from "@/components/Icons";
+import { ArrowForwardIcon, SpinnerIcon } from "@/components/Icons";
 import { getMarkdownStats, normalizeMarkdown } from "@/utils/markdown";
 import RichMarkdownEditor from "./RichMarkdownEditor";
 
@@ -33,6 +33,7 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const filteredArticles = articles.filter((a) => {
@@ -116,8 +117,10 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
   };
 
   const handleDelete = (id: string) => {
+    setPendingAction(`delete:${id}`);
     startTransition(async () => {
       const res = await deleteArticleAction(id);
+      setPendingAction(null);
       if (res.success) {
         setArticles((prev) => prev.filter((a) => a.id !== id));
         setDeletingArticleId(null);
@@ -128,8 +131,10 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
   };
 
   const handleToggleStatus = (article: ArticleItem) => {
+    setPendingAction(`toggle:${article.id}`);
     startTransition(async () => {
       const res = await toggleArticleStatusAction(article.id, article.status);
+      setPendingAction(null);
       if (res.success) {
         setArticles((prev) =>
           prev.map((a) =>
@@ -318,8 +323,9 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                 disabled={isPending}
                 type="submit"
               >
+                {isPending ? <SpinnerIcon className="h-3.5 w-3.5" /> : null}
                 <span>{isPending ? "Publishing..." : "Create Article"}</span>
-                <ArrowForwardIcon className="h-3.5 w-3.5" />
+                {!isPending ? <ArrowForwardIcon className="h-3.5 w-3.5" /> : null}
               </button>
             </div>
           </form>
@@ -394,12 +400,19 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    className="min-h-9 rounded-full border border-primary/20 px-3.5 font-display text-label-xs uppercase text-primary hover:bg-cream disabled:opacity-50"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 px-3.5 font-display text-label-xs uppercase text-primary hover:bg-cream disabled:opacity-50"
                     disabled={isPending}
                     onClick={() => handleToggleStatus(article)}
                     type="button"
                   >
-                    {article.status === "published" ? "Unpublish" : "Publish"}
+                    {isPending && pendingAction === `toggle:${article.id}` ? (
+                      <>
+                        <SpinnerIcon className="h-3 w-3" />
+                        <span>Updating...</span>
+                      </>
+                    ) : (
+                      <span>{article.status === "published" ? "Unpublish" : "Publish"}</span>
+                    )}
                   </button>
                   <button
                     className="min-h-9 rounded-full bg-primary px-4 font-display text-label-xs uppercase text-cream hover:bg-secondary"
@@ -414,12 +427,19 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                   {isDeleting ? (
                     <div className="flex items-center gap-1.5">
                       <button
-                        className="min-h-9 rounded-full bg-red-700 px-3.5 font-display text-label-xs uppercase text-white hover:bg-red-800 disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-red-700 px-3.5 font-display text-label-xs uppercase text-white hover:bg-red-800 disabled:opacity-50"
                         disabled={isPending}
                         onClick={() => handleDelete(article.id)}
                         type="button"
                       >
-                        Confirm
+                        {isPending && pendingAction === `delete:${article.id}` ? (
+                          <>
+                            <SpinnerIcon className="h-3 w-3" />
+                            <span>Deleting...</span>
+                          </>
+                        ) : (
+                          <span>Confirm</span>
+                        )}
                       </button>
                       <button
                         className="min-h-9 rounded-full border border-primary/20 px-3 font-display text-label-xs uppercase text-primary"
@@ -567,11 +587,12 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                       Cancel
                     </button>
                     <button
-                      className="min-h-10 rounded-full bg-primary px-6 font-display text-label-xs font-semibold uppercase text-cream hover:bg-secondary disabled:opacity-50"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-6 font-display text-label-xs font-semibold uppercase text-cream hover:bg-secondary disabled:opacity-50"
                       disabled={isPending}
                       type="submit"
                     >
-                      {isPending ? "Updating..." : "Save Changes"}
+                      {isPending ? <SpinnerIcon className="h-3.5 w-3.5" /> : null}
+                      <span>{isPending ? "Updating..." : "Save Changes"}</span>
                     </button>
                   </div>
                 </form>

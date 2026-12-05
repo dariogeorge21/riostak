@@ -8,7 +8,7 @@ import {
   toggleBookStatusAction,
   updateBookAction,
 } from "@/app/actions/bookActions";
-import { ArrowForwardIcon } from "@/components/Icons";
+import { ArrowForwardIcon, SpinnerIcon } from "@/components/Icons";
 
 const BOOK_CATEGORIES = [
   "Institute Editions",
@@ -29,6 +29,7 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
   const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const filteredBooks = books.filter((b) => {
@@ -130,8 +131,10 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
   };
 
   const handleDelete = (id: string) => {
+    setPendingAction(`delete:${id}`);
     startTransition(async () => {
       const res = await deleteBookAction(id);
+      setPendingAction(null);
       if (res.success) {
         setBooks((prev) => prev.filter((b) => b.id !== id));
         setDeletingBookId(null);
@@ -142,8 +145,10 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
   };
 
   const handleToggleStatus = (book: BookItem) => {
+    setPendingAction(`toggle:${book.id}`);
     startTransition(async () => {
       const res = await toggleBookStatusAction(book.id, book.status);
+      setPendingAction(null);
       if (res.success) {
         setBooks((prev) =>
           prev.map((b) =>
@@ -387,8 +392,9 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
                 disabled={isPending}
                 type="submit"
               >
+                {isPending ? <SpinnerIcon className="h-3.5 w-3.5" /> : null}
                 <span>{isPending ? "Saving..." : "Create Book"}</span>
-                <ArrowForwardIcon className="h-3.5 w-3.5" />
+                {!isPending ? <ArrowForwardIcon className="h-3.5 w-3.5" /> : null}
               </button>
             </div>
           </form>
@@ -463,12 +469,19 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
 
                 <div className="flex flex-wrap items-center gap-2">
                   <button
-                    className="min-h-9 rounded-full border border-primary/20 px-3.5 font-display text-label-xs uppercase text-primary hover:bg-cream disabled:opacity-50"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 px-3.5 font-display text-label-xs uppercase text-primary hover:bg-cream disabled:opacity-50"
                     disabled={isPending}
                     onClick={() => handleToggleStatus(book)}
                     type="button"
                   >
-                    {book.status === "published" ? "Unpublish" : "Publish"}
+                    {isPending && pendingAction === `toggle:${book.id}` ? (
+                      <>
+                        <SpinnerIcon className="h-3 w-3" />
+                        <span>Updating...</span>
+                      </>
+                    ) : (
+                      <span>{book.status === "published" ? "Unpublish" : "Publish"}</span>
+                    )}
                   </button>
                   <button
                     className="min-h-9 rounded-full bg-primary px-4 font-display text-label-xs uppercase text-cream hover:bg-secondary"
@@ -483,12 +496,19 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
                   {isDeleting ? (
                     <div className="flex items-center gap-1.5">
                       <button
-                        className="min-h-9 rounded-full bg-red-700 px-3.5 font-display text-label-xs uppercase text-white hover:bg-red-800 disabled:opacity-50"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-red-700 px-3.5 font-display text-label-xs uppercase text-white hover:bg-red-800 disabled:opacity-50"
                         disabled={isPending}
                         onClick={() => handleDelete(book.id)}
                         type="button"
                       >
-                        Confirm
+                        {isPending && pendingAction === `delete:${book.id}` ? (
+                          <>
+                            <SpinnerIcon className="h-3 w-3" />
+                            <span>Deleting...</span>
+                          </>
+                        ) : (
+                          <span>Confirm</span>
+                        )}
                       </button>
                       <button
                         className="min-h-9 rounded-full border border-primary/20 px-3 font-display text-label-xs uppercase text-primary"
@@ -695,11 +715,12 @@ export default function BookManager({ initialBooks }: BookManagerProps) {
                       Cancel
                     </button>
                     <button
-                      className="min-h-10 rounded-full bg-primary px-6 font-display text-label-xs font-semibold uppercase text-cream hover:bg-secondary disabled:opacity-50"
+                      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-6 font-display text-label-xs font-semibold uppercase text-cream hover:bg-secondary disabled:opacity-50"
                       disabled={isPending}
                       type="submit"
                     >
-                      {isPending ? "Updating..." : "Save Changes"}
+                      {isPending ? <SpinnerIcon className="h-3.5 w-3.5" /> : null}
+                      <span>{isPending ? "Updating..." : "Save Changes"}</span>
                     </button>
                   </div>
                 </form>

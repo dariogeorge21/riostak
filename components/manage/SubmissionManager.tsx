@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { SpinnerIcon } from "@/components/Icons";
 import {
   type ContactSubmissionItem,
   type ContactSubmissionStatus,
@@ -373,12 +374,13 @@ export default function SubmissionManager({ initialSubmissions }: SubmissionMana
                                 Cancel
                               </button>
                               <button
-                                className="rounded-full bg-primary px-4 py-1.5 font-display text-label-xs font-semibold uppercase tracking-wider text-cream hover:bg-secondary hover:text-on-secondary"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 font-display text-label-xs font-semibold uppercase tracking-wider text-cream hover:bg-secondary hover:text-on-secondary disabled:opacity-50"
                                 disabled={isPending}
                                 onClick={() => handleSaveNotes(item.id)}
                                 type="button"
                               >
-                                Save Notes
+                                {isPending ? <SpinnerIcon className="h-3 w-3" /> : null}
+                                <span>{isPending ? "Saving..." : "Save Notes"}</span>
                               </button>
                             </div>
                           </div>
@@ -440,12 +442,13 @@ export default function SubmissionManager({ initialSubmissions }: SubmissionMana
                             Confirm Delete?
                           </span>
                           <button
-                            className="rounded-full bg-red-700 px-3.5 py-1 font-display text-label-xs font-bold uppercase tracking-wider text-white hover:bg-red-800"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-red-700 px-3.5 py-1 font-display text-label-xs font-bold uppercase tracking-wider text-white hover:bg-red-800 disabled:opacity-50"
                             disabled={isPending}
                             onClick={() => handleDelete(item.id)}
                             type="button"
                           >
-                            Delete
+                            {isPending ? <SpinnerIcon className="h-3 w-3" /> : null}
+                            <span>{isPending ? "Deleting..." : "Delete"}</span>
                           </button>
                           <button
                             className="rounded-full border border-primary/20 px-3 py-1 font-display text-label-xs uppercase tracking-wider text-primary"
