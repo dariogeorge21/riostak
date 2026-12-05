@@ -33,13 +33,13 @@ export default function Contact() {
             <div className="flex flex-wrap items-center gap-space-md">
               <Link
                 className="inline-flex min-h-11 items-center justify-center rounded-full bg-cream px-8 py-3.5 font-display text-label-md font-semibold uppercase tracking-wider text-navy transition-colors hover:bg-white active:bg-white"
-                href="/#learn"
+                href="/courses"
               >
                 Start Learning Today
               </Link>
               <Link
                 className="group inline-flex min-h-11 items-center gap-space-xs px-4 py-3 font-display text-label-md font-semibold uppercase tracking-wider text-gold transition-colors hover:text-white"
-                href="/#about"
+                href="/contact"
               >
                 <span>Talk to Faculty</span>
                 <span
