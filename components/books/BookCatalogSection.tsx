@@ -12,6 +12,7 @@ export default function BookCatalogSection({ books }: BookCatalogSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
+  const [lastBookId, setLastBookId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const categories = ["All", ...Array.from(new Set(books.map((b) => b.category)))];
@@ -30,7 +31,24 @@ export default function BookCatalogSection({ books }: BookCatalogSectionProps) {
     return matchesCategory && matchesSearch;
   });
 
-  const activeBook = books.find((b) => b.id === activeBookId) || null;
+  const isDossierOpen = activeBookId !== null;
+  const displayedBook =
+    books.find((b) => b.id === (activeBookId ?? lastBookId)) || null;
+
+  const handleToggleBook = (bookId: string) => {
+    if (activeBookId === bookId) {
+      setActiveBookId(null);
+      return;
+    }
+    setLastBookId(bookId);
+    setActiveBookId(bookId);
+    window.requestAnimationFrame(() => {
+      document.getElementById("book-dossier")?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    });
+  };
 
   useEffect(() => {
     if (!activeBookId) return;
@@ -120,141 +138,156 @@ export default function BookCatalogSection({ books }: BookCatalogSectionProps) {
         </div>
       </div>
 
-      {/* Selected Book Dossier Drawer */}
-      {activeBook ? (
-        <section
-          aria-labelledby="book-dossier-title"
-          className="border-l-4 border-gold bg-surface-container-lowest p-space-lg shadow-lg ring-1 ring-primary/10 sm:p-space-xl lg:p-space-2xl"
-        >
-          <div className="mb-space-lg flex flex-wrap items-center justify-between gap-3 border-b border-primary/10 pb-space-md">
-            <div className="flex items-center gap-2">
-              <span className="rounded-full bg-primary px-2.5 py-0.5 font-mono text-[11px] font-bold text-cream">
-                {activeBook.index_code}
-              </span>
-              <span className="font-display text-label-xs font-bold uppercase tracking-[0.2em] text-secondary">
-                {activeBook.category}
-              </span>
-            </div>
-            <button
-              className="font-display text-label-xs uppercase tracking-widest text-on-surface-variant underline-offset-4 hover:text-primary hover:underline"
-              onClick={() => setActiveBookId(null)}
-              type="button"
+      {/* Selected Book Dossier Drawer (smooth open & close transition) */}
+      <div
+        aria-hidden={!isDossierOpen}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+          isDossierOpen && displayedBook
+            ? "grid-rows-[1fr] opacity-100"
+            : "pointer-events-none -mt-space-2xl grid-rows-[0fr] opacity-0"
+        }`}
+        id="book-dossier"
+      >
+        <div className="overflow-hidden">
+          {displayedBook ? (
+            <section
+              aria-labelledby="book-dossier-title"
+              className={`border-l-4 border-gold bg-surface-container-lowest p-space-lg shadow-lg ring-1 ring-primary/10 transition-transform duration-300 ease-out sm:p-space-xl lg:p-space-2xl ${
+                isDossierOpen ? "translate-y-0" : "-translate-y-2"
+              }`}
+              key={displayedBook.id}
             >
-              Close Dossier [ESC]
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-gutter-desktop lg:grid-cols-12">
-            {/* Architectural Book Cover */}
-            <div className="lg:col-span-4">
-              <div className="relative flex aspect-[3/4] w-full max-w-xs flex-col justify-between border-l-8 border-gold bg-primary p-space-lg text-cream shadow-md">
-                {activeBook.cover_image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    alt={`Cover of ${activeBook.title}`}
-                    className="absolute inset-0 h-full w-full object-cover"
-                    src={activeBook.cover_image}
-                  />
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between border-b border-cream/20 pb-3">
-                      <span className="font-mono text-xs text-gold">{activeBook.index_code}</span>
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-cream/70">
-                        {activeBook.publication_year}
-                      </span>
-                    </div>
-                    <div>
-                      <p className="font-display text-[10px] uppercase tracking-[0.22em] text-secondary-container">
-                        {activeBook.publisher}
-                      </p>
-                      <h3 className="mt-2 font-display text-headline-sm uppercase leading-tight text-cream">
-                        {activeBook.title}
-                      </h3>
-                      {activeBook.subtitle ? (
-                        <p className="mt-2 font-serif text-sm italic text-cream/80">
-                          {activeBook.subtitle}
-                        </p>
-                      ) : null}
-                    </div>
-                    <div className="border-t border-cream/20 pt-3">
-                      <p className="font-display text-label-xs uppercase tracking-wider text-cream">
-                        {activeBook.author}
-                      </p>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Synopsis, Metadata & Takeaways */}
-            <div className="flex flex-col justify-between lg:col-span-8">
-              <div>
-                <h2
-                  className="font-display text-headline-md uppercase leading-tight text-primary"
-                  id="book-dossier-title"
-                >
-                  {activeBook.title}
-                </h2>
-                {activeBook.subtitle ? (
-                  <p className="mt-1 font-serif text-xl italic text-on-surface-variant">
-                    {activeBook.subtitle}
-                  </p>
-                ) : null}
-
-                <div className="mt-space-md flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-primary/10 py-space-sm font-mono text-xs text-on-surface-variant">
-                  <span>Author: {activeBook.author}</span>
-                  <span>Publisher: {activeBook.publisher}</span>
-                  <span>Year: {activeBook.publication_year}</span>
-                  <span>Pages: {activeBook.page_count}</span>
-                  {activeBook.isbn ? <span>ISBN: {activeBook.isbn}</span> : null}
+              <div className="mb-space-lg flex flex-wrap items-center justify-between gap-3 border-b border-primary/10 pb-space-md">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-primary px-2.5 py-0.5 font-mono text-[11px] font-bold text-cream">
+                    {displayedBook.index_code}
+                  </span>
+                  <span className="font-display text-label-xs font-bold uppercase tracking-[0.2em] text-secondary">
+                    {displayedBook.category}
+                  </span>
                 </div>
-
-                <p className="mt-space-lg text-body-md leading-relaxed text-primary">
-                  {activeBook.synopsis}
-                </p>
-
-                {activeBook.key_takeaways && activeBook.key_takeaways.length > 0 ? (
-                  <div className="mt-space-lg border-t border-primary/10 pt-space-md">
-                    <p className="mb-space-xs font-display text-label-xs font-bold uppercase tracking-[0.18em] text-secondary">
-                      Key Themes &amp; Contents
-                    </p>
-                    <ul className="space-y-1.5 text-body-sm text-on-surface-variant">
-                      {activeBook.key_takeaways.map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="mt-space-xl flex flex-wrap items-center justify-between gap-3 border-t border-primary/10 pt-space-md">
                 <button
-                  className="inline-flex min-h-10 items-center justify-center rounded-full border border-primary/20 bg-cream/60 px-4 font-display text-label-xs uppercase tracking-wider text-primary hover:border-primary hover:bg-cream"
-                  onClick={() => handleCopyCitation(activeBook)}
+                  className="font-display text-label-xs uppercase tracking-widest text-on-surface-variant underline-offset-4 hover:text-primary hover:underline"
+                  onClick={() => setActiveBookId(null)}
                   type="button"
                 >
-                  {copiedId === activeBook.id ? "✓ Citation Copied" : "Copy Citation"}
+                  Close Dossier [ESC]
                 </button>
-
-                {activeBook.external_url ? (
-                  <a
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 font-display text-label-xs font-semibold uppercase tracking-wider text-cream transition-colors hover:bg-secondary hover:text-on-secondary"
-                    href={activeBook.external_url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <span>Edition Details</span>
-                    <ArrowForwardIcon className="h-3.5 w-3.5" />
-                  </a>
-                ) : null}
               </div>
-            </div>
-          </div>
-        </section>
-      ) : null}
+
+              <div className="grid grid-cols-1 gap-gutter-desktop lg:grid-cols-12">
+                {/* Architectural Book Cover */}
+                <div className="lg:col-span-4">
+                  <div className="relative flex aspect-[3/4] w-full max-w-xs flex-col justify-between border-l-8 border-gold bg-primary p-space-lg text-cream shadow-md">
+                    {displayedBook.cover_image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        alt={`Cover of ${displayedBook.title}`}
+                        className="absolute inset-0 h-full w-full object-cover"
+                        src={displayedBook.cover_image}
+                      />
+                    ) : (
+                      <>
+                        <div className="flex items-center justify-between border-b border-cream/20 pb-3">
+                          <span className="font-mono text-xs text-gold">{displayedBook.index_code}</span>
+                          <span className="font-mono text-[10px] uppercase tracking-widest text-cream/70">
+                            {displayedBook.publication_year}
+                          </span>
+                        </div>
+                        <div>
+                          <p className="font-display text-[10px] uppercase tracking-[0.22em] text-secondary-container">
+                            {displayedBook.publisher}
+                          </p>
+                          <h3 className="mt-2 font-display text-headline-sm uppercase leading-tight text-cream">
+                            {displayedBook.title}
+                          </h3>
+                          {displayedBook.subtitle ? (
+                            <p className="mt-2 font-serif text-sm italic text-cream/80">
+                              {displayedBook.subtitle}
+                            </p>
+                          ) : null}
+                        </div>
+                        <div className="border-t border-cream/20 pt-3">
+                          <p className="font-display text-label-xs uppercase tracking-wider text-cream">
+                            {displayedBook.author}
+                          </p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Synopsis, Metadata & Takeaways */}
+                <div className="flex flex-col justify-between lg:col-span-8">
+                  <div>
+                    <h2
+                      className="font-display text-headline-md uppercase leading-tight text-primary"
+                      id="book-dossier-title"
+                    >
+                      {displayedBook.title}
+                    </h2>
+                    {displayedBook.subtitle ? (
+                      <p className="mt-1 font-serif text-xl italic text-on-surface-variant">
+                        {displayedBook.subtitle}
+                      </p>
+                    ) : null}
+
+                    <div className="mt-space-md flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-primary/10 py-space-sm font-mono text-xs text-on-surface-variant">
+                      <span>Author: {displayedBook.author}</span>
+                      <span>Publisher: {displayedBook.publisher}</span>
+                      <span>Year: {displayedBook.publication_year}</span>
+                      <span>Pages: {displayedBook.page_count}</span>
+                      {displayedBook.isbn ? <span>ISBN: {displayedBook.isbn}</span> : null}
+                    </div>
+
+                    <p className="mt-space-lg text-body-md leading-relaxed text-primary">
+                      {displayedBook.synopsis}
+                    </p>
+
+                    {displayedBook.key_takeaways && displayedBook.key_takeaways.length > 0 ? (
+                      <div className="mt-space-lg border-t border-primary/10 pt-space-md">
+                        <p className="mb-space-xs font-display text-label-xs font-bold uppercase tracking-[0.18em] text-secondary">
+                          Key Themes &amp; Contents
+                        </p>
+                        <ul className="space-y-1.5 text-body-sm text-on-surface-variant">
+                          {displayedBook.key_takeaways.map((item) => (
+                            <li key={item} className="flex items-start gap-2">
+                              <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-space-xl flex flex-wrap items-center justify-between gap-3 border-t border-primary/10 pt-space-md">
+                    <button
+                      className="inline-flex min-h-10 items-center justify-center rounded-full border border-primary/20 bg-cream/60 px-4 font-display text-label-xs uppercase tracking-wider text-primary hover:border-primary hover:bg-cream"
+                      onClick={() => handleCopyCitation(displayedBook)}
+                      type="button"
+                    >
+                      {copiedId === displayedBook.id ? "✓ Citation Copied" : "Copy Citation"}
+                    </button>
+
+                    {displayedBook.external_url ? (
+                      <a
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 font-display text-label-xs font-semibold uppercase tracking-wider text-cream transition-colors hover:bg-secondary hover:text-on-secondary"
+                        href={displayedBook.external_url}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        <span>Edition Details</span>
+                        <ArrowForwardIcon className="h-3.5 w-3.5" />
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </div>
 
       {/* Books Grid */}
       {filteredBooks.length === 0 ? (
@@ -328,16 +361,20 @@ export default function BookCatalogSection({ books }: BookCatalogSectionProps) {
 
                   <button
                     aria-expanded={isSelected}
-                    className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 font-display text-label-xs font-semibold uppercase tracking-wider transition-all ${
+                    className={`group/btn inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 font-display text-label-xs font-semibold uppercase tracking-wider transition-all duration-200 active:scale-[0.98] ${
                       isSelected
                         ? "bg-secondary text-on-secondary"
                         : "bg-primary text-cream hover:bg-secondary hover:text-on-secondary"
                     }`}
-                    onClick={() => setActiveBookId(isSelected ? null : book.id)}
+                    onClick={() => handleToggleBook(book.id)}
                     type="button"
                   >
                     <span>{isSelected ? "Hide Dossier" : "Inspect Volume"}</span>
-                    <ArrowForwardIcon className="h-3.5 w-3.5" />
+                    <ArrowForwardIcon
+                      className={`h-3.5 w-3.5 transition-transform duration-300 ${
+                        isSelected ? "rotate-90" : "group-hover/btn:translate-x-0.5"
+                      }`}
+                    />
                   </button>
                 </div>
               </article>

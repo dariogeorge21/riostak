@@ -13,6 +13,7 @@ export default function VideoCatalogSection({ videos }: VideoCatalogSectionProps
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeVideoId, setActiveVideoId] = useState<string>(videos[0]?.id ?? "");
+  const [isStageOpen, setIsStageOpen] = useState<boolean>(true);
 
   const categories = ["All", ...Array.from(new Set(videos.map((v) => v.category)))];
 
@@ -34,6 +35,7 @@ export default function VideoCatalogSection({ videos }: VideoCatalogSectionProps
 
   const handleSelectVideo = (videoId: string) => {
     setActiveVideoId(videoId);
+    setIsStageOpen(true);
     const stageEl = document.getElementById("screening-stage");
     if (stageEl) {
       stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -58,85 +60,106 @@ export default function VideoCatalogSection({ videos }: VideoCatalogSectionProps
 
   return (
     <div className="flex flex-col gap-space-2xl">
-      {/* Featured Screening Stage */}
+      {/* Featured Screening Stage (smooth open, close & video-switch transitions) */}
       {activeVideo ? (
-        <section
-          aria-labelledby="screening-stage-title"
-          className="scroll-mt-24 overflow-hidden border border-primary/15 bg-primary text-cream shadow-lg"
+        <div
+          aria-hidden={!isStageOpen}
+          className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+            isStageOpen
+              ? "grid-rows-[1fr] opacity-100"
+              : "pointer-events-none -mt-space-2xl grid-rows-[0fr] opacity-0"
+          }`}
           id="screening-stage"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* 16:9 Privacy-Enhanced YouTube Player */}
-            <div className="bg-navy-deep lg:col-span-7">
-              <div className="relative aspect-video w-full">
-                <iframe
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full border-0"
-                  src={getYoutubeEmbedUrl(activeVideo.youtube_url)}
-                  title={activeVideo.title}
-                />
-              </div>
-            </div>
-
-            {/* Active Video Dossier */}
-            <div className="flex flex-col justify-between p-space-lg sm:p-space-xl lg:col-span-5">
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream/15 pb-space-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex rounded-full bg-gold px-2.5 py-0.5 font-mono text-[11px] font-bold text-primary">
-                      {activeVideo.index_code}
-                    </span>
-                    <span className="font-display text-label-xs uppercase tracking-[0.18em] text-secondary-container">
-                      {activeVideo.category}
-                    </span>
+          <div className="overflow-hidden">
+            <section
+              aria-labelledby="screening-stage-title"
+              className="animate-panel-reveal scroll-mt-24 overflow-hidden border border-primary/15 bg-primary text-cream shadow-lg"
+              key={activeVideo.id}
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12">
+                {/* 16:9 Privacy-Enhanced YouTube Player */}
+                <div className="bg-navy-deep lg:col-span-7">
+                  <div className="relative aspect-video w-full">
+                    <iframe
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="absolute inset-0 h-full w-full border-0"
+                      src={getYoutubeEmbedUrl(activeVideo.youtube_url)}
+                      title={activeVideo.title}
+                    />
                   </div>
-                  <span className="font-mono text-xs text-cream/75">{activeVideo.duration}</span>
                 </div>
 
-                <h2
-                  className="mt-space-md font-display text-headline-sm uppercase leading-tight text-cream sm:text-headline-md"
-                  id="screening-stage-title"
-                >
-                  {activeVideo.title}
-                </h2>
+                {/* Active Video Dossier */}
+                <div className="flex flex-col justify-between p-space-lg sm:p-space-xl lg:col-span-5">
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream/15 pb-space-sm">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex rounded-full bg-gold px-2.5 py-0.5 font-mono text-[11px] font-bold text-primary">
+                          {activeVideo.index_code}
+                        </span>
+                        <span className="font-display text-label-xs uppercase tracking-[0.18em] text-secondary-container">
+                          {activeVideo.category}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="font-mono text-xs text-cream/75">{activeVideo.duration}</span>
+                        <button
+                          className="font-display text-[11px] uppercase tracking-wider text-cream/70 underline-offset-4 transition-colors hover:text-cream hover:underline"
+                          onClick={() => setIsStageOpen(false)}
+                          type="button"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
 
-                <p className="mt-space-sm text-body-sm leading-relaxed text-cream/85">
-                  {activeVideo.description}
-                </p>
+                    <h2
+                      className="mt-space-md font-display text-headline-sm uppercase leading-tight text-cream sm:text-headline-md"
+                      id="screening-stage-title"
+                    >
+                      {activeVideo.title}
+                    </h2>
 
-                {activeVideo.key_takeaways && activeVideo.key_takeaways.length > 0 ? (
-                  <div className="mt-space-lg border-t border-cream/15 pt-space-md">
-                    <p className="mb-space-xs font-display text-label-xs uppercase tracking-[0.18em] text-secondary-container">
-                      Key Takeaways
+                    <p className="mt-space-sm text-body-sm leading-relaxed text-cream/85">
+                      {activeVideo.description}
                     </p>
-                    <ul className="space-y-1.5 text-body-sm text-cream/85">
-                      {activeVideo.key_takeaways.map((point) => (
-                        <li key={point} className="flex items-start gap-2">
-                          <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </div>
 
-              <div className="mt-space-lg flex items-center justify-between border-t border-cream/15 pt-space-md">
-                <div>
-                  <p className="font-display text-label-xs font-bold uppercase tracking-wider text-cream">
-                    {activeVideo.speaker_name}
-                  </p>
-                  <p className="text-[12px] text-cream/70">{activeVideo.speaker_title}</p>
+                    {activeVideo.key_takeaways && activeVideo.key_takeaways.length > 0 ? (
+                      <div className="mt-space-lg border-t border-cream/15 pt-space-md">
+                        <p className="mb-space-xs font-display text-label-xs uppercase tracking-[0.18em] text-secondary-container">
+                          Key Takeaways
+                        </p>
+                        <ul className="space-y-1.5 text-body-sm text-cream/85">
+                          {activeVideo.key_takeaways.map((point) => (
+                            <li key={point} className="flex items-start gap-2">
+                              <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-space-lg flex items-center justify-between border-t border-cream/15 pt-space-md">
+                    <div>
+                      <p className="font-display text-label-xs font-bold uppercase tracking-wider text-cream">
+                        {activeVideo.speaker_name}
+                      </p>
+                      <p className="text-[12px] text-cream/70">{activeVideo.speaker_title}</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 font-display text-label-xs uppercase tracking-wider text-secondary-container">
+                      <VerifiedIcon className="h-4 w-4" />
+                      <span>Now Screening</span>
+                    </span>
+                  </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 font-display text-label-xs uppercase tracking-wider text-secondary-container">
-                  <VerifiedIcon className="h-4 w-4" />
-                  <span>Now Screening</span>
-                </span>
               </div>
-            </div>
+            </section>
           </div>
-        </section>
+        </div>
       ) : null}
 
       {/* Filter & Search Bar */}
@@ -210,7 +233,7 @@ export default function VideoCatalogSection({ videos }: VideoCatalogSectionProps
       ) : (
         <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
           {filteredVideos.map((video) => {
-            const isSelected = activeVideo?.id === video.id;
+            const isSelected = isStageOpen && activeVideo?.id === video.id;
             return (
               <article
                 key={video.id}

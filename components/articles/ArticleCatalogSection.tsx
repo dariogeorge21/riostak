@@ -259,10 +259,22 @@ export default function ArticleCatalogSection({ articles }: ArticleCatalogSectio
                   </div>
                 </div>
 
-                {/* Inline Reader Drawer */}
-                {isReading ? (
-                  <div className="mt-space-xl" id={drawerId}>
-                    <div className="border-l-4 border-gold bg-surface-container-lowest p-space-lg shadow-lg ring-1 ring-primary/10 sm:p-space-xl lg:p-space-2xl">
+                {/* Inline Reader Drawer (smooth open & close transition) */}
+                <div
+                  aria-hidden={!isReading}
+                  className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${
+                    isReading
+                      ? "mt-space-xl grid-rows-[1fr] opacity-100"
+                      : "pointer-events-none mt-0 grid-rows-[0fr] opacity-0"
+                  }`}
+                  id={drawerId}
+                >
+                  <div className="overflow-hidden">
+                    <div
+                      className={`border-l-4 border-gold bg-surface-container-lowest p-space-lg shadow-lg ring-1 ring-primary/10 transition-transform duration-300 ease-out sm:p-space-xl lg:p-space-2xl ${
+                        isReading ? "translate-y-0" : "-translate-y-2"
+                      }`}
+                    >
                       {/* Reader Console Bar */}
                       <div className="mb-space-xl flex flex-wrap items-center justify-between gap-space-md border-b border-primary/12 pb-space-md">
                         <div className="flex items-center gap-space-sm">
@@ -402,7 +414,7 @@ export default function ArticleCatalogSection({ articles }: ArticleCatalogSectio
                       </div>
                     </div>
                   </div>
-                ) : null}
+                </div>
               </article>
             );
           })}
