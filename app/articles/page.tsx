@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { getPublishedArticles } from "@/app/actions/articleActions";
 import ArticleCatalogSection from "@/components/articles/ArticleCatalogSection";
-import { ArrowDownwardIcon, ArrowForwardIcon } from "@/components/Icons";
+import { ArrowDownwardIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
   title: "Articles — RIOSTAK | Research Briefs, Essays & Commentary",
@@ -63,21 +62,6 @@ export default function ArticlesPage() {
                 Long-form essays, peer-reviewed research briefs, and empirical observations. Open any
                 article inline with adjustable typography and structured section navigation.
               </p>
-            </div>
-
-            <div className="shrink-0">
-              <Link
-                className="group inline-flex min-h-12 items-center gap-space-xs rounded-full border border-primary/20 px-6 font-display text-label-md font-semibold uppercase tracking-wider text-primary transition-all duration-200 hover:border-primary hover:bg-primary/5"
-                href="/manage"
-              >
-                <span>Curator Console</span>
-                <span
-                  aria-hidden="true"
-                  className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-200 group-hover:translate-x-1 group-hover:bg-primary group-hover:text-cream"
-                >
-                  <ArrowForwardIcon className="h-3.5 w-3.5" />
-                </span>
-              </Link>
             </div>
           </div>
         </section>

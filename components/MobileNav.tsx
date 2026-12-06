@@ -163,7 +163,7 @@ export default function MobileNav({ links, isDark = false }: MobileNavProps) {
                     ? "bg-cream text-primary hover:bg-secondary-container hover:text-primary"
                     : "bg-primary text-cream hover:bg-secondary hover:text-on-secondary"
                 }`}
-                href="/courses"
+                href="/#initiatives"
                 onClick={() => setIsOpen(false)}
               >
                 <span>Start Learning</span>

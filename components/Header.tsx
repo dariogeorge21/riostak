@@ -109,7 +109,7 @@ export default function Header() {
                 ? "bg-cream text-primary hover:bg-secondary-container hover:text-primary"
                 : "bg-primary text-cream hover:bg-secondary hover:text-on-secondary"
             }`}
-            href="/courses"
+            href="/#initiatives"
           >
             <span>Start Learning</span>
             <span

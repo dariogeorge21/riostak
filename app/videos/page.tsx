@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { getPublishedVideos } from "@/app/actions/videoActions";
-import { ArrowDownwardIcon, ArrowForwardIcon } from "@/components/Icons";
+import { ArrowDownwardIcon } from "@/components/Icons";
 import VideoCatalogSection from "@/components/videos/VideoCatalogSection";
 
 export const metadata: Metadata = {
@@ -66,21 +65,6 @@ export default function VideosPage() {
                 Recorded faculty seminars, guided somatic protocols, and keynote dialogues from our
                 global research desks. Select any recording below to screen it directly in the stage.
               </p>
-            </div>
-
-            <div className="shrink-0">
-              <Link
-                className="group inline-flex min-h-12 items-center gap-space-xs rounded-full border border-primary/20 px-6 font-display text-label-md font-semibold uppercase tracking-wider text-primary transition-all duration-200 hover:border-primary hover:bg-primary/5"
-                href="/manage"
-              >
-                <span>Curator Console</span>
-                <span
-                  aria-hidden="true"
-                  className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary transition-all duration-200 group-hover:translate-x-1 group-hover:bg-primary group-hover:text-cream"
-                >
-                  <ArrowForwardIcon className="h-3.5 w-3.5" />
-                </span>
-              </Link>
             </div>
           </div>
         </section>
