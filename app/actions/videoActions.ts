@@ -233,11 +233,16 @@ export async function toggleVideoStatusAction(
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)
-      .select("id, status")
-      .single();
+      .select("id, status");
 
-    if (error || !data) {
-      return { success: false, error: error?.message || "Video record was not updated." };
+    if (error) {
+      return { success: false, error: error.message };
+    }
+    if (!data || data.length === 0) {
+      return {
+        success: false,
+        error: "Video record could not be updated. Ensure the latest Supabase RLS migration is applied.",
+      };
     }
   } catch (err) {
     console.error("toggleVideoStatusAction error:", err);
