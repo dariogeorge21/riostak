@@ -159,26 +159,28 @@ export default function InitiativeCarouselBlock({
         </h3>
 
         {hasError ? (
-          <div className="border-l-2 border-red-700 bg-red-50/70 p-space-md text-body-sm text-red-900">
+          <div className="flex h-[12.5rem] items-center overflow-hidden border-l-2 border-red-700 bg-red-50/70 p-space-md text-body-sm text-red-900">
             Unable to load {categoryLabel.toLowerCase()} from the database right now. You can still
             visit the dedicated {categoryLabel.toLowerCase()} page directly.
           </div>
         ) : activeItem ? (
-          <div className="animate-panel-reveal" key={activeItem.id}>
-            <p className="mb-space-xs font-display text-label-xs font-bold uppercase tracking-widest text-secondary">
+          <div className="animate-panel-reveal h-[12.5rem] overflow-hidden" key={activeItem.id}>
+            <p className="mb-space-xs truncate font-display text-label-xs font-bold uppercase tracking-widest text-secondary">
               {activeItem.indexCode} • {activeItem.badge}
             </p>
-            <p className="mb-space-xs font-display text-title-md uppercase leading-snug text-primary">
+            <p className="mb-space-xs line-clamp-2 min-h-[3.25rem] font-display text-title-md uppercase leading-snug text-primary">
               {activeItem.title}
             </p>
-            <p className="mb-space-md line-clamp-3 text-body-md leading-relaxed text-on-surface-variant">
+            <p className="line-clamp-3 text-body-md leading-relaxed text-on-surface-variant">
               {activeItem.description}
             </p>
           </div>
         ) : (
-          <p className="mb-space-md text-body-md leading-relaxed text-on-surface-variant">
-            No published {categoryLabel.toLowerCase()} are currently available in the catalogue.
-          </p>
+          <div className="flex h-[12.5rem] items-start overflow-hidden">
+            <p className="text-body-md leading-relaxed text-on-surface-variant">
+              No published {categoryLabel.toLowerCase()} are currently available in the catalogue.
+            </p>
+          </div>
         )}
 
         {/* Controls Row: Explore CTA + Desktop Prev/Next + Counter */}
@@ -254,7 +256,7 @@ export default function InitiativeCarouselBlock({
           />
 
           {hasError ? (
-            <div className="flex aspect-[16/10] w-full flex-col items-center justify-center bg-surface-container-lowest p-space-xl text-center ring-1 ring-primary/10">
+            <div className="flex h-[23rem] w-full flex-col items-center justify-center bg-surface-container-lowest p-space-xl text-center ring-1 ring-primary/10 sm:h-[24rem] lg:h-[25rem]">
               <p className="font-display text-label-xs font-bold uppercase tracking-widest text-red-700">
                 Database Connection Issue
               </p>
@@ -264,29 +266,29 @@ export default function InitiativeCarouselBlock({
             </div>
           ) : activeItem ? (
             <div
-              className="animate-panel-reveal flex min-h-72 flex-col justify-between bg-primary p-space-lg text-cream shadow-md ring-1 ring-primary/10 sm:min-h-80 sm:p-space-xl"
+              className="animate-panel-reveal flex h-[23rem] flex-col justify-between overflow-hidden bg-primary p-space-lg text-cream shadow-md ring-1 ring-primary/10 sm:h-[24rem] sm:p-space-xl lg:h-[25rem]"
               key={activeItem.id}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cream/15 pb-space-sm">
-                <div className="flex items-center gap-2">
-                  <span className="rounded-full bg-gold px-2.5 py-0.5 font-mono text-[11px] font-bold text-primary">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-cream/15 pb-space-sm">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="shrink-0 rounded-full bg-gold px-2.5 py-0.5 font-mono text-[11px] font-bold text-primary">
                     {activeItem.indexCode}
                   </span>
-                  <span className="font-display text-label-xs uppercase tracking-[0.18em] text-secondary-container">
+                  <span className="truncate font-display text-label-xs uppercase tracking-[0.18em] text-secondary-container">
                     {activeItem.badge}
                   </span>
                 </div>
                 {activeItem.metaRight ? (
-                  <span className="font-mono text-xs text-cream/75">{activeItem.metaRight}</span>
+                  <span className="shrink-0 font-mono text-xs text-cream/75">{activeItem.metaRight}</span>
                 ) : null}
               </div>
 
-              <div className="my-space-md">
-                <h4 className="font-display text-headline-sm uppercase leading-tight text-cream sm:text-headline-md">
+              <div className="my-space-md min-h-0 flex-1 overflow-hidden">
+                <h4 className="line-clamp-2 font-display text-headline-sm uppercase leading-tight text-cream sm:text-headline-md">
                   {activeItem.title}
                 </h4>
                 {activeItem.subtitle ? (
-                  <p className="mt-space-xs font-serif text-lg italic text-cream/85">
+                  <p className="mt-space-xs line-clamp-2 font-serif text-lg italic text-cream/85">
                     {activeItem.subtitle}
                   </p>
                 ) : null}
@@ -302,12 +304,12 @@ export default function InitiativeCarouselBlock({
                 ) : null}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cream/15 pt-space-sm">
-                <span className="font-display text-label-xs uppercase tracking-wider text-cream/80">
+              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-cream/15 pt-space-sm">
+                <span className="min-w-0 truncate font-display text-label-xs uppercase tracking-wider text-cream/80">
                   {activeItem.metaLeft}
                 </span>
                 <Link
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-cream px-4 font-display text-label-xs font-semibold uppercase tracking-wider text-primary transition-colors hover:bg-secondary-container"
+                  className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-cream px-4 font-display text-label-xs font-semibold uppercase tracking-wider text-primary transition-colors hover:bg-secondary-container"
                   href={activeItem.href}
                 >
                   <span>Open</span>
@@ -316,7 +318,7 @@ export default function InitiativeCarouselBlock({
               </div>
             </div>
           ) : (
-            <div className="flex aspect-[16/10] w-full flex-col items-center justify-center bg-surface-container-lowest p-space-xl text-center ring-1 ring-primary/10">
+            <div className="flex h-[23rem] w-full flex-col items-center justify-center bg-surface-container-lowest p-space-xl text-center ring-1 ring-primary/10 sm:h-[24rem] lg:h-[25rem]">
               <p className="font-display text-label-xs font-bold uppercase tracking-widest text-secondary">
                 {`${categoryLabel} // In Curation`}
               </p>

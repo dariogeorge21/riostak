@@ -33,7 +33,7 @@ function CategoryInitiativeSkeleton({ imageOnRight }: { imageOnRight: boolean })
       </div>
 
       <div className={`lg:col-span-7 ${imageOnRight ? "order-1 lg:order-2" : "order-1"}`}>
-        <div className="min-h-72 w-full rounded-xs bg-primary/10 p-4 sm:min-h-80" />
+        <div className="h-[23rem] w-full rounded-xs bg-primary/10 p-4 sm:h-[24rem] lg:h-[25rem]" />
       </div>
     </div>
   );
