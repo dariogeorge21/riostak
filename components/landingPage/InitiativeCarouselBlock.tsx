@@ -142,8 +142,8 @@ export default function InitiativeCarouselBlock({
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Left / Narrative & Controls Column */}
-      <div className={`lg:col-span-5 ${imageOnRight ? "order-2 lg:order-1" : "order-2"}`}>
+      {/* Left / Narrative & Controls Column (always first on mobile) */}
+      <div className={`order-1 lg:col-span-5 ${imageOnRight ? "lg:order-1" : "lg:order-2"}`}>
         <div className="mb-space-xs flex items-center gap-space-sm">
           <span className="font-display text-label-lg font-bold tracking-widest text-primary">
             {categoryIndex}
@@ -243,9 +243,9 @@ export default function InitiativeCarouselBlock({
         ) : null}
       </div>
 
-      {/* Right / Framed Visual Carousel Card */}
+      {/* Right / Framed Visual Carousel Card (always second on mobile) */}
       <div
-        className={`lg:col-span-7 ${imageOnRight ? "order-1 lg:order-2" : "order-1"}`}
+        className={`order-2 lg:col-span-7 ${imageOnRight ? "lg:order-2" : "lg:order-1"}`}
         onTouchEnd={handleTouchEnd}
         onTouchStart={handleTouchStart}
       >

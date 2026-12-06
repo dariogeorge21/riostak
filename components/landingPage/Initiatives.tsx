@@ -15,7 +15,7 @@ function CategoryInitiativeSkeleton({ imageOnRight }: { imageOnRight: boolean })
       aria-busy="true"
       className="grid grid-cols-1 items-center gap-gutter-desktop animate-pulse lg:grid-cols-12"
     >
-      <div className={`space-y-4 lg:col-span-5 ${imageOnRight ? "order-2 lg:order-1" : "order-2"}`}>
+      <div className={`order-1 space-y-4 lg:col-span-5 ${imageOnRight ? "lg:order-1" : "lg:order-2"}`}>
         <div className="flex items-center gap-3">
           <div className="h-5 w-8 rounded bg-primary/10" />
           <div className="h-5 w-24 rounded-full bg-primary/10" />
@@ -32,7 +32,7 @@ function CategoryInitiativeSkeleton({ imageOnRight }: { imageOnRight: boolean })
         </div>
       </div>
 
-      <div className={`lg:col-span-7 ${imageOnRight ? "order-1 lg:order-2" : "order-1"}`}>
+      <div className={`order-2 lg:col-span-7 ${imageOnRight ? "lg:order-2" : "lg:order-1"}`}>
         <div className="h-[23rem] w-full rounded-xs bg-primary/10 p-4 sm:h-[24rem] lg:h-[25rem]" />
       </div>
     </div>
@@ -255,25 +255,35 @@ export default function Initiatives() {
         </p>
       </div>
 
-      {/* 1. Videos */}
-      <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={true} />}>
-        <LiveVideosInitiative />
-      </Suspense>
+      <div className="flex flex-col divide-y divide-primary/15">
+        {/* 1. Videos */}
+        <div className="pb-space-2xl lg:pb-space-3xl">
+          <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={true} />}>
+            <LiveVideosInitiative />
+          </Suspense>
+        </div>
 
-      {/* 2. Articles */}
-      <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={false} />}>
-        <LiveArticlesInitiative />
-      </Suspense>
+        {/* 2. Articles */}
+        <div className="py-space-2xl lg:py-space-3xl">
+          <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={false} />}>
+            <LiveArticlesInitiative />
+          </Suspense>
+        </div>
 
-      {/* 3. Books */}
-      <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={true} />}>
-        <LiveBooksInitiative />
-      </Suspense>
+        {/* 3. Books */}
+        <div className="py-space-2xl lg:py-space-3xl">
+          <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={true} />}>
+            <LiveBooksInitiative />
+          </Suspense>
+        </div>
 
-      {/* 4. Courses */}
-      <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={false} />}>
-        <LiveCoursesInitiative />
-      </Suspense>
+        {/* 4. Courses */}
+        <div className="pt-space-2xl lg:pt-space-3xl">
+          <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={false} />}>
+            <LiveCoursesInitiative />
+          </Suspense>
+        </div>
+      </div>
     </section>
   );
 }
