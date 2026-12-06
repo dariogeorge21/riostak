@@ -1,69 +1,246 @@
-import Link from "next/link";
-import { ArrowForwardIcon } from "../Icons";
-import { type CourseItem } from "@/utils/courseTypes";
-import { getYoutubeEmbedUrl } from "@/utils/youtube";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import type { ArticleItem } from "@/utils/articleTypes";
+import type { BookItem } from "@/utils/bookTypes";
+import type { CourseItem } from "@/utils/courseTypes";
+import { createPublicSupabaseClient } from "@/utils/supabase/server";
+import type { VideoItem } from "@/utils/videoTypes";
+import InitiativeCarouselBlock, {
+  type InitiativeCarouselItem,
+} from "./InitiativeCarouselBlock";
 
-type Offering = {
-  id: string;
-  anchorId: string;
-  index: string;
-  title: string;
-  tags: string;
-  body: string;
-  cta: string;
-  href: string;
-  youtubeUrl: string;
-  caption: string;
-  /** Video column first on desktop (text left) vs. second (text right). */
-  imageOnRight: boolean;
-  frameClassName: string;
-  accentClassName: string;
-  captionClassName: string;
-};
+function CategoryInitiativeSkeleton({ imageOnRight }: { imageOnRight: boolean }) {
+  return (
+    <div
+      aria-busy="true"
+      className="grid grid-cols-1 items-center gap-gutter-desktop animate-pulse lg:grid-cols-12"
+    >
+      <div className={`space-y-4 lg:col-span-5 ${imageOnRight ? "order-2 lg:order-1" : "order-2"}`}>
+        <div className="flex items-center gap-3">
+          <div className="h-5 w-8 rounded bg-primary/10" />
+          <div className="h-5 w-24 rounded-full bg-primary/10" />
+        </div>
+        <div className="h-9 w-48 rounded bg-primary/10" />
+        <div className="h-4 w-36 rounded bg-primary/10" />
+        <div className="h-20 w-full rounded bg-primary/5" />
+        <div className="flex items-center justify-between border-t border-primary/10 pt-4">
+          <div className="h-5 w-36 rounded bg-primary/10" />
+          <div className="flex gap-2">
+            <div className="h-10 w-10 rounded-full bg-primary/10" />
+            <div className="h-10 w-10 rounded-full bg-primary/10" />
+          </div>
+        </div>
+      </div>
 
-type InitiativesProps = {
-  courses?: CourseItem[];
-};
+      <div className={`lg:col-span-7 ${imageOnRight ? "order-1 lg:order-2" : "order-1"}`}>
+        <div className="min-h-72 w-full rounded-xs bg-primary/10 p-4 sm:min-h-80" />
+      </div>
+    </div>
+  );
+}
 
-/** Section 04: Core initiatives — alternating editorial offering cases with live YouTube video lectures. */
-export default function Initiatives({ courses }: InitiativesProps) {
-  const activeCourses = (courses ?? []).filter((c) => c.status === "published");
+async function LiveVideosInitiative() {
+  await connection();
+  let items: InitiativeCarouselItem[] = [];
+  let hasError = false;
 
-  const offerings: Offering[] = activeCourses.map((c, idx) => {
-    const isEven = idx % 2 === 0;
-    const defaultAnchor =
-      idx === 0 ? "learn" : idx === 1 ? "research" : idx === 2 ? "library" : c.slug;
+  try {
+    const supabase = createPublicSupabaseClient();
+    const { data, error } = await supabase
+      .from("videos")
+      .select("*")
+      .eq("status", "published")
+      .order("sort_order", { ascending: true })
+      .order("published_at", { ascending: false });
 
-    return {
-      id: c.slug || c.id,
-      anchorId: defaultAnchor,
-      index: c.index_code || `0${idx + 1}`,
-      title: c.title,
-      tags: c.tags,
-      body: c.body,
-      cta: "Inspect Syllabus & Quote",
-      href: `/courses#${c.slug || c.id}`,
-      youtubeUrl: c.youtube_url,
-      caption: c.caption || "Curriculum // 2026",
-      imageOnRight: isEven,
-      frameClassName:
-        c.frame_class_name || (isEven ? "bg-primary-container" : "bg-secondary-container"),
-      accentClassName:
-        c.accent_class_name ||
-        (isEven
-          ? "-bottom-3 -right-3 h-2/3 w-2/3 bg-secondary-container"
-          : "-bottom-3 -left-3 h-2/3 w-2/3 bg-primary"),
-      captionClassName: isEven ? "bottom-6 right-6" : "left-6 top-6",
-    };
-  });
+    if (error) {
+      hasError = true;
+    } else {
+      items = ((data ?? []) as VideoItem[]).map((v) => ({
+        id: v.id,
+        indexCode: v.index_code,
+        badge: v.category,
+        title: v.title,
+        description: v.description,
+        metaLeft: `${v.speaker_name} — ${v.speaker_title}`,
+        metaRight: v.duration,
+        highlights: v.key_takeaways,
+        href: "/videos",
+      }));
+    }
+  } catch {
+    hasError = true;
+  }
 
+  return (
+    <InitiativeCarouselBlock
+      anchorId="learn"
+      categoryHref="/videos"
+      categoryIndex="01"
+      categoryLabel="Videos"
+      ctaLabel="Explore Videos"
+      hasError={hasError}
+      imageOnRight={true}
+      items={items}
+    />
+  );
+}
+
+async function LiveArticlesInitiative() {
+  await connection();
+  let items: InitiativeCarouselItem[] = [];
+  let hasError = false;
+
+  try {
+    const supabase = createPublicSupabaseClient();
+    const { data, error } = await supabase
+      .from("articles")
+      .select("*")
+      .eq("status", "published")
+      .order("index_code", { ascending: true })
+      .order("published_at", { ascending: false });
+
+    if (error) {
+      hasError = true;
+    } else {
+      items = ((data ?? []) as ArticleItem[]).map((a) => ({
+        id: a.id,
+        indexCode: a.index_code,
+        badge: a.category,
+        title: a.title,
+        subtitle: a.excerpt,
+        description: a.excerpt,
+        metaLeft: `${a.author_name} — ${a.author_title}`,
+        metaRight: a.reading_time,
+        href: `/articles#article-${a.slug}`,
+      }));
+    }
+  } catch {
+    hasError = true;
+  }
+
+  return (
+    <InitiativeCarouselBlock
+      anchorId="articles-initiative"
+      categoryHref="/articles"
+      categoryIndex="02"
+      categoryLabel="Articles"
+      ctaLabel="Explore Articles"
+      hasError={hasError}
+      imageOnRight={false}
+      items={items}
+    />
+  );
+}
+
+async function LiveBooksInitiative() {
+  await connection();
+  let items: InitiativeCarouselItem[] = [];
+  let hasError = false;
+
+  try {
+    const supabase = createPublicSupabaseClient();
+    const { data, error } = await supabase
+      .from("books")
+      .select("*")
+      .eq("status", "published")
+      .order("sort_order", { ascending: true })
+      .order("published_at", { ascending: false });
+
+    if (error) {
+      hasError = true;
+    } else {
+      items = ((data ?? []) as BookItem[]).map((b) => ({
+        id: b.id,
+        indexCode: b.index_code,
+        badge: b.category,
+        title: b.title,
+        subtitle: b.subtitle,
+        description: b.synopsis,
+        metaLeft: `${b.author} — ${b.publisher}`,
+        metaRight: `${b.publication_year} • ${b.page_count}p`,
+        highlights: b.key_takeaways,
+        href: "/books",
+      }));
+    }
+  } catch {
+    hasError = true;
+  }
+
+  return (
+    <InitiativeCarouselBlock
+      anchorId="library"
+      categoryHref="/books"
+      categoryIndex="03"
+      categoryLabel="Books"
+      ctaLabel="Explore Books"
+      hasError={hasError}
+      imageOnRight={true}
+      items={items}
+    />
+  );
+}
+
+async function LiveCoursesInitiative() {
+  await connection();
+  let items: InitiativeCarouselItem[] = [];
+  let hasError = false;
+
+  try {
+    const supabase = createPublicSupabaseClient();
+    const { data, error } = await supabase
+      .from("courses")
+      .select("*")
+      .eq("status", "published")
+      .order("sort_order", { ascending: true });
+
+    if (error) {
+      hasError = true;
+    } else {
+      items = ((data ?? []) as CourseItem[]).map((c) => ({
+        id: c.id,
+        indexCode: c.index_code,
+        badge: c.tags,
+        title: c.title,
+        subtitle: c.subtitle,
+        description: c.body,
+        metaLeft: c.format,
+        metaRight: c.caption,
+        highlights: c.syllabus_highlights,
+        href: `/courses#${c.slug || c.id}`,
+      }));
+    }
+  } catch {
+    hasError = true;
+  }
+
+  return (
+    <InitiativeCarouselBlock
+      anchorId="research"
+      categoryHref="/courses"
+      categoryIndex="04"
+      categoryLabel="Courses"
+      ctaLabel="Explore Courses"
+      hasError={hasError}
+      imageOnRight={false}
+      items={items}
+    />
+  );
+}
+
+/**
+ * Section 04: Core Initiatives.
+ * Showcases all four DB-backed content categories in strict sequence:
+ * 01 Videos -> 02 Articles -> 03 Books -> 04 Courses.
+ */
+export default function Initiatives() {
   return (
     <section
       aria-labelledby="initiatives-heading"
       className="mx-auto flex w-full max-w-screen-2xl flex-col gap-space-3xl px-margin py-space-3xl lg:px-margin-desktop"
       id="initiatives"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-primary/15 pb-space-md">
         <div className="flex items-center gap-space-xs">
           <span aria-hidden="true" className="h-2 w-2 rounded-full bg-secondary" />
           <h2
@@ -74,116 +251,29 @@ export default function Initiatives({ courses }: InitiativesProps) {
           </h2>
         </div>
         <p className="hidden font-display text-label-xs uppercase text-on-surface-variant sm:block">
-          {"// Live Curricula & Video Seminars"}
+          {"// Videos • Articles • Books • Courses"}
         </p>
       </div>
 
-      {offerings.length === 0 ? (
-        <div className="border border-primary/15 bg-surface-container-lowest p-space-2xl text-center">
-          <p className="font-display text-label-xs font-bold uppercase tracking-widest text-secondary">
-            Curriculum Catalogue In Curation
-          </p>
-          <p className="mt-space-sm font-display text-title-md uppercase text-primary">
-            No Published Courses Available
-          </p>
-          <p className="mx-auto mt-space-xs max-w-md text-body-sm text-on-surface-variant">
-            No published initiatives are currently available in the database.
-          </p>
-        </div>
-      ) : (
-        offerings.map((offering) => (
-        <article
-          key={offering.id}
-          className="relative grid grid-cols-1 items-center gap-gutter-desktop lg:grid-cols-12 scroll-mt-24"
-          id={offering.anchorId}
-        >
-          {/* Invisible target for direct slug navigation */}
-          {offering.anchorId !== offering.id && (
-            <span aria-hidden="true" className="sr-only" id={offering.id} />
-          )}
+      {/* 1. Videos */}
+      <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={true} />}>
+        <LiveVideosInitiative />
+      </Suspense>
 
-          <div
-            className={`lg:col-span-5 ${
-              offering.imageOnRight ? "order-2 lg:order-1" : "order-2"
-            }`}
-          >
-            <p className="mb-space-xs block font-display text-label-lg font-bold tracking-widest text-primary">
-              {offering.index}
-            </p>
-            <h3 className="mb-space-sm font-display text-headline-md uppercase tracking-tight text-primary">
-              {offering.title}
-            </h3>
-            <p className="mb-space-md font-display text-label-xs font-bold uppercase tracking-widest text-secondary">
-              {offering.tags}
-            </p>
-            <p className="mb-space-md text-body-md text-on-surface-variant leading-relaxed">
-              {offering.body}
-            </p>
+      {/* 2. Articles */}
+      <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={false} />}>
+        <LiveArticlesInitiative />
+      </Suspense>
 
-            {offering.youtubeUrl && (
-              <div className="mb-space-md inline-flex items-center gap-space-xs rounded-full border border-primary/10 bg-surface-container-low px-3 py-1">
-                <span className="h-2 w-2 rounded-full bg-[#FF0000] animate-pulse" />
-                <span className="font-display text-label-xs uppercase tracking-wider text-on-surface-variant">
-                  Video Seminar Available
-                </span>
-              </div>
-            )}
+      {/* 3. Books */}
+      <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={true} />}>
+        <LiveBooksInitiative />
+      </Suspense>
 
-            <div className="flex flex-wrap items-center gap-space-md">
-              <Link
-                className="group inline-flex min-h-11 items-center gap-space-sm"
-                href={offering.href}
-              >
-                <span className="font-display text-label-xs font-bold uppercase tracking-[0.2em] text-primary transition-colors group-hover:text-secondary">
-                  {offering.cta}
-                </span>
-                <ArrowForwardIcon className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-1 group-hover:text-secondary" />
-              </Link>
-              {offering.youtubeUrl && (
-                <a
-                  className="inline-flex min-h-11 items-center gap-1.5 font-display text-label-xs font-bold uppercase tracking-wider text-secondary transition-colors hover:text-primary"
-                  href={offering.youtubeUrl}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  title={`Watch ${offering.title} on YouTube`}
-                >
-                  <span>Watch on YouTube</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </div>
-          </div>
-
-          <div
-            className={`lg:col-span-7 ${
-              offering.imageOnRight ? "order-1 lg:order-2" : "order-1"
-            }`}
-          >
-            <div className={`relative aspect-video w-full p-2.5 sm:p-4 ${offering.frameClassName}`}>
-              <div
-                aria-hidden="true"
-                className={`absolute -z-10 hidden sm:block ${offering.accentClassName}`}
-              />
-              <div className="relative h-full w-full overflow-hidden bg-black shadow-md ring-1 ring-primary/10">
-                <iframe
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="h-full w-full border-0"
-                  loading="lazy"
-                  src={getYoutubeEmbedUrl(offering.youtubeUrl)}
-                  title={`${offering.title} — Video Seminar`}
-                />
-              </div>
-              <p
-                className={`absolute z-30 bg-cream px-space-md py-1 font-display text-label-xs uppercase tracking-widest text-primary ${offering.captionClassName}`}
-              >
-                {offering.caption}
-              </p>
-            </div>
-          </div>
-        </article>
-        ))
-      )}
+      {/* 4. Courses */}
+      <Suspense fallback={<CategoryInitiativeSkeleton imageOnRight={false} />}>
+        <LiveCoursesInitiative />
+      </Suspense>
     </section>
   );
 }

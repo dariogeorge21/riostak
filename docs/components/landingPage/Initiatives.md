@@ -1,13 +1,13 @@
-# `components/landingPage/Initiatives.tsx`
+# `components/landingPage/Initiatives.tsx` & `InitiativeCarouselBlock.tsx`
 
-Core Initiatives Section (Server Component, Section 04).
+Core Initiatives (`#initiatives`, Section 04): showcases all four DB-backed content categories in strict sequence:
+1. **01 Videos** (`/videos`)
+2. **02 Articles** (`/articles`)
+3. **03 Books** (`/books`)
+4. **04 Courses** (`/courses`)
 
-## Responsibilities & Live Integration
-- Renders alternating editorial offering articles (`#initiatives`, `#learn`, `#research`, `#library`) inside the `max-w-screen-2xl` container.
-- Connects directly to live course data via the `courses?: CourseItem[]` prop (falls back to `INITIAL_SEED_COURSES`).
-- Filters for `status === "published"` offerings.
-- Replaces static images with interactive YouTube `<iframe>` video players embedded directly inside the alternating Swiss framed plates (`getYoutubeEmbedUrl(offering.youtubeUrl)`).
-- Renders dynamic video badges (`Video Seminar Available`) when courses have a configured `youtube_url`.
-- Provides primary action CTA linking directly to `/courses#${offering.id}` and a direct external link to watch on YouTube (`"Watch on YouTube ↗"`).
-- Implements backwards-compatible anchor IDs (`#learn`, `#research`, `#library`, `#${course.slug}`) to preserve existing in-page navigation from Header and Audience sections.
-- Per-offering fields control video column alternation, offset container frames, and caption placement.
+## Features
+- **Independent Suspense Streaming & Skeletons:** Each category streams independently with `CategoryInitiativeSkeleton` so one category's error or empty state never blocks the others.
+- **2-Second Auto-Advance Carousel:** Displays total DB item count and cycles through items one by one every `2000ms` (pauses on hover/focus and respects `prefers-reduced-motion`).
+- **Manual Navigation:** Desktop Previous/Next buttons, pagination dots, and mobile horizontal touch-swipe (`40px` threshold).
+- **Scroll Reveal:** Uses `IntersectionObserver` for subtle entrance animation.
