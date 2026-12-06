@@ -359,9 +359,9 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
           const isDeleting = deletingArticleId === article.id;
 
           return (
-            <div key={article.id} className="py-space-md">
-              <div className="flex flex-wrap items-center justify-between gap-space-md">
-                <div className="min-w-0 flex-1">
+            <div key={article.id} className="py-space-lg">
+              <div className="flex flex-col gap-space-md">
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-bold text-secondary">
                       {article.index_code}
@@ -390,9 +390,9 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5 border-t border-primary/8 pt-space-sm">
                   <button
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 px-3.5 font-display text-label-xs uppercase text-primary hover:bg-cream disabled:opacity-50"
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-primary/20 px-4 font-display text-label-xs uppercase text-primary transition-colors hover:bg-cream disabled:opacity-50"
                     disabled={isPending}
                     onClick={() => handleToggleStatus(article)}
                     type="button"
@@ -407,7 +407,7 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                     )}
                   </button>
                   <button
-                    className="min-h-9 rounded-full bg-primary px-4 font-display text-label-xs uppercase text-cream hover:bg-secondary"
+                    className="min-h-10 rounded-full bg-primary px-5 font-display text-label-xs uppercase text-cream transition-colors hover:bg-secondary"
                     onClick={() => {
                       setEditingArticleId(isEditing ? null : article.id);
                       setDeletingArticleId(null);
@@ -417,9 +417,9 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                     {isEditing ? "Close" : "Edit"}
                   </button>
                   {isDeleting ? (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <button
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-red-700 px-3.5 font-display text-label-xs uppercase text-white hover:bg-red-800 disabled:opacity-50"
+                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-red-700 px-4 font-display text-label-xs uppercase text-white transition-colors hover:bg-red-800 disabled:opacity-50"
                         disabled={isPending}
                         onClick={() => handleDelete(article.id)}
                         type="button"
@@ -434,7 +434,7 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                         )}
                       </button>
                       <button
-                        className="min-h-9 rounded-full border border-primary/20 px-3 font-display text-label-xs uppercase text-primary"
+                        className="min-h-10 rounded-full border border-primary/20 px-4 font-display text-label-xs uppercase text-primary transition-colors hover:bg-cream"
                         onClick={() => setDeletingArticleId(null)}
                         type="button"
                       >
@@ -443,7 +443,7 @@ export default function ArticleManager({ initialArticles }: ArticleManagerProps)
                     </div>
                   ) : (
                     <button
-                      className="min-h-9 rounded-full border border-red-200 px-3.5 font-display text-label-xs uppercase text-red-700 hover:bg-red-50"
+                      className="min-h-10 rounded-full border border-red-200 px-4 font-display text-label-xs uppercase text-red-700 transition-colors hover:bg-red-50"
                       onClick={() => setDeletingArticleId(article.id)}
                       type="button"
                     >

@@ -363,9 +363,9 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
           const isDeleting = deletingVideoId === video.id;
 
           return (
-            <div key={video.id} className="py-space-md">
-              <div className="flex flex-wrap items-center justify-between gap-space-md">
-                <div className="min-w-0 flex-1">
+            <div key={video.id} className="py-space-lg">
+              <div className="flex flex-col gap-space-md">
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-bold text-secondary">
                       {video.index_code}
@@ -394,9 +394,9 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5 border-t border-primary/8 pt-space-sm">
                   <button
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-primary/20 px-3.5 font-display text-label-xs uppercase text-primary hover:bg-cream disabled:opacity-50"
+                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-primary/20 px-4 font-display text-label-xs uppercase text-primary transition-colors hover:bg-cream disabled:opacity-50"
                     disabled={isPending}
                     onClick={() => handleToggleStatus(video)}
                     type="button"
@@ -411,7 +411,7 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
                     )}
                   </button>
                   <button
-                    className="min-h-9 rounded-full bg-primary px-4 font-display text-label-xs uppercase text-cream hover:bg-secondary"
+                    className="min-h-10 rounded-full bg-primary px-5 font-display text-label-xs uppercase text-cream transition-colors hover:bg-secondary"
                     onClick={() => {
                       setEditingVideoId(isEditing ? null : video.id);
                       setDeletingVideoId(null);
@@ -421,9 +421,9 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
                     {isEditing ? "Close" : "Edit"}
                   </button>
                   {isDeleting ? (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <button
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-red-700 px-3.5 font-display text-label-xs uppercase text-white hover:bg-red-800 disabled:opacity-50"
+                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full bg-red-700 px-4 font-display text-label-xs uppercase text-white transition-colors hover:bg-red-800 disabled:opacity-50"
                         disabled={isPending}
                         onClick={() => handleDelete(video.id)}
                         type="button"
@@ -438,7 +438,7 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
                         )}
                       </button>
                       <button
-                        className="min-h-9 rounded-full border border-primary/20 px-3 font-display text-label-xs uppercase text-primary"
+                        className="min-h-10 rounded-full border border-primary/20 px-4 font-display text-label-xs uppercase text-primary transition-colors hover:bg-cream"
                         onClick={() => setDeletingVideoId(null)}
                         type="button"
                       >
@@ -447,7 +447,7 @@ export default function VideoManager({ initialVideos }: VideoManagerProps) {
                     </div>
                   ) : (
                     <button
-                      className="min-h-9 rounded-full border border-red-200 px-3.5 font-display text-label-xs uppercase text-red-700 hover:bg-red-50"
+                      className="min-h-10 rounded-full border border-red-200 px-4 font-display text-label-xs uppercase text-red-700 transition-colors hover:bg-red-50"
                       onClick={() => setDeletingVideoId(video.id)}
                       type="button"
                     >
