@@ -48,18 +48,6 @@ export default async function LoginPage() {
           </div>
 
           <LoginForm />
-
-          {/* Institutional note */}
-          <div className="mt-space-xl border-t border-primary/10 pt-space-md">
-            <div className="flex items-start gap-space-xs bg-cream/60 p-space-sm">
-              <span className="font-mono text-[11px] font-bold text-secondary">INFO</span>
-              <p className="text-[12px] leading-relaxed text-on-surface-variant">
-                Authentication verified against Supabase database table with bcrypt hashing.
-                Initial credentials: <strong className="font-mono text-primary">sdc</strong> /{" "}
-                <strong className="font-mono text-primary">sdc.123</strong>
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </main>
