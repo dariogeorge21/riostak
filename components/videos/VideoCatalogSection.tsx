@@ -11,6 +11,7 @@ interface VideoCatalogSectionProps {
 
 export default function VideoCatalogSection({ videos: initialVideos }: VideoCatalogSectionProps) {
   const [videos, setVideos] = useState<readonly VideoItem[]>(initialVideos);
+  const [isSyncing, setIsSyncing] = useState<boolean>(initialVideos.length === 0);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeVideoId, setActiveVideoId] = useState<string>(initialVideos[0]?.id ?? "");
@@ -28,6 +29,10 @@ export default function VideoCatalogSection({ videos: initialVideos }: VideoCata
         }
       } catch {
         // Keep server-rendered DB state if client refresh fails
+      } finally {
+        if (active) {
+          setIsSyncing(false);
+        }
       }
     };
     syncVideos();
@@ -62,6 +67,19 @@ export default function VideoCatalogSection({ videos: initialVideos }: VideoCata
       stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
+  if (isSyncing && videos.length === 0) {
+    return (
+      <div aria-busy="true" aria-label="Loading videos" className="flex flex-col gap-space-lg py-space-lg animate-pulse">
+        <div className="aspect-video w-full rounded-xs bg-primary/10" />
+        <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
+          <div className="h-56 rounded-xs bg-primary/5" />
+          <div className="h-56 rounded-xs bg-primary/5" />
+          <div className="h-56 rounded-xs bg-primary/5" />
+        </div>
+      </div>
+    );
+  }
 
   if (videos.length === 0) {
     return (
@@ -253,16 +271,17 @@ export default function VideoCatalogSection({ videos: initialVideos }: VideoCata
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
-          {filteredVideos.map((video) => {
+          {filteredVideos.map((video, idx) => {
             const isSelected = isStageOpen && activeVideo?.id === video.id;
             return (
               <article
                 key={video.id}
-                className={`group flex flex-col justify-between border p-space-lg transition-all duration-200 ${
+                className={`animate-panel-reveal group flex flex-col justify-between border p-space-lg transition-all duration-200 ${
                   isSelected
                     ? "border-primary bg-surface-container-low shadow-sm"
                     : "border-primary/12 bg-surface-container-lowest hover:border-primary/35 hover:bg-surface-container-low"
                 }`}
+                style={{ animationDelay: `${Math.min(idx, 8) * 50}ms` }}
               >
                 <div>
                   <div className="mb-space-sm flex items-center justify-between border-b border-primary/10 pb-space-xs">

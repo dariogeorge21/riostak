@@ -2,11 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowDownwardIcon, ArrowForwardIcon } from "@/components/Icons";
-import CourseQuoteSection, {
-  type CourseOffering,
-} from "@/components/courses/CourseQuoteSection";
+import CourseQuoteSection from "@/components/courses/CourseQuoteSection";
 import { getPublishedCourses } from "@/app/actions/courseActions";
-import { courseItemToOffering } from "@/utils/courseTypes";
 
 export const metadata: Metadata = {
   title: "Courses — RIOSTAK | Curricula, Research & Educational Guidance",
@@ -63,9 +60,8 @@ async function LiveCourseSummaryCard() {
 
 async function LiveCourseCatalog() {
   const publishedCourses = await getPublishedCourses();
-  const courses: readonly CourseOffering[] = publishedCourses.map(courseItemToOffering);
 
-  return <CourseQuoteSection courses={courses} />;
+  return <CourseQuoteSection courses={publishedCourses} />;
 }
 
 function CourseCatalogSkeleton() {

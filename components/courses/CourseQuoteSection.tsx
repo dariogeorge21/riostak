@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { type CourseItem, courseItemToOffering } from "@/utils/courseTypes";
 import { getYoutubeEmbedUrl } from "@/utils/youtube";
 import { ArrowForwardIcon } from "../Icons";
 
@@ -23,9 +27,11 @@ export type CourseOffering = {
 /** Individual course row with alternating left/right layout and direct Watch Now YouTube link. */
 function CourseRow({
   course,
+  index,
   isReversed,
 }: {
   course: CourseOffering;
+  index: number;
   isReversed: boolean;
 }) {
   const headingId = `course-heading-${course.id}`;
@@ -33,8 +39,9 @@ function CourseRow({
   return (
     <article
       aria-labelledby={headingId}
-      className="border-t border-primary/15 py-space-2xl first:border-t-0 lg:py-space-3xl"
+      className="animate-panel-reveal border-t border-primary/15 py-space-2xl first:border-t-0 lg:py-space-3xl"
       id={course.id}
+      style={{ animationDelay: `${Math.min(index, 5) * 70}ms` }}
     >
       {/* Main 2-Column Alternating Grid: Left Course Name / Visual vs. Right Course About */}
       <div className="grid grid-cols-1 items-start gap-gutter-desktop lg:grid-cols-12 xl:gap-16">
@@ -214,12 +221,69 @@ function CourseRow({
   );
 }
 
-/** Course catalog list with alternating left/right rows and Watch Now YouTube actions. */
+function CourseRowsSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading courses" className="flex flex-col gap-space-2xl py-space-lg animate-pulse">
+      {[0, 1].map((idx) => (
+        <div
+          key={idx}
+          className="grid grid-cols-1 gap-gutter-desktop border-t border-primary/10 pt-space-2xl first:border-t-0 lg:grid-cols-12"
+        >
+          <div className="space-y-4 lg:col-span-6">
+            <div className="h-6 w-40 rounded bg-primary/10" />
+            <div className="h-10 w-3/4 rounded bg-primary/10" />
+            <div className="aspect-video w-full rounded bg-primary/10" />
+          </div>
+          <div className="space-y-4 bg-surface-container-low p-space-xl lg:col-span-6">
+            <div className="h-8 w-5/6 rounded bg-primary/10" />
+            <div className="h-24 w-full rounded bg-primary/5" />
+            <div className="h-12 w-40 rounded-full bg-primary/10" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Course catalog list with alternating left/right rows, live DB API sync, and skeleton loading. */
 export default function CourseQuoteSection({
-  courses,
+  courses: initialCourses,
 }: {
-  courses: readonly CourseOffering[];
+  courses: readonly CourseItem[];
 }) {
+  const [courseItems, setCourseItems] = useState<readonly CourseItem[]>(initialCourses);
+  const [isSyncing, setIsSyncing] = useState<boolean>(initialCourses.length === 0);
+
+  useEffect(() => {
+    let active = true;
+    const syncCourses = async () => {
+      try {
+        const res = await fetch("/api/courses", { cache: "no-store" });
+        if (!res.ok) return;
+        const json = (await res.json()) as { items?: CourseItem[] };
+        if (active && Array.isArray(json.items)) {
+          setCourseItems(json.items);
+        }
+      } catch {
+        // Keep server-rendered DB state if client refresh fails
+      } finally {
+        if (active) {
+          setIsSyncing(false);
+        }
+      }
+    };
+    syncCourses();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (isSyncing && courseItems.length === 0) {
+    return <CourseRowsSkeleton />;
+  }
+
+  const courses = courseItems.map(courseItemToOffering);
+
   if (courses.length === 0) {
     return (
       <div className="border border-primary/15 bg-surface-container-lowest p-space-2xl text-center">
@@ -240,7 +304,7 @@ export default function CourseQuoteSection({
   return (
     <div className="flex flex-col">
       {courses.map((course, index) => (
-        <CourseRow key={course.id} course={course} isReversed={index % 2 === 1} />
+        <CourseRow key={course.id} course={course} index={index} isReversed={index % 2 === 1} />
       ))}
     </div>
   );
