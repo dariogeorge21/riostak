@@ -59,7 +59,7 @@ export default function About() {
             </p>
             <Link
               className="group inline-flex min-h-11 items-center gap-space-sm self-start font-display text-label-md uppercase tracking-[0.15em] text-primary transition-colors hover:text-secondary"
-              href="/#contact"
+              href="/about"
             >
               <span>Read Institute Charter</span>
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-on-primary transition-all group-hover:bg-secondary group-hover:text-on-secondary">
